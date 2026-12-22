@@ -1,0 +1,1103 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "norxs-safety-supervisor-0.10.0",
+  "documentNamespace": "https://www.norxs.com/spdx/safety-supervisor-0.10.0-5fa207e1-8f13-4114-b725-30dd4a31bfdc",
+  "creationInfo": {
+    "created": "2026-12-22T12:54:54Z",
+    "creators": [
+      "Organization: norxs Technology LLC",
+      "Tool: norxs-sbom-generator-1.0"
+    ],
+    "licenseListVersion": "3.23"
+  },
+  "documentDescribes": [
+    "SPDXRef-Package-SafetySupervisor"
+  ],
+  "packages": [
+    {
+      "name": "safety-supervisor",
+      "SPDXID": "SPDXRef-Package-SafetySupervisor",
+      "versionInfo": "0.10.0",
+      "supplier": "Organization: norxs Technology LLC",
+      "originator": "Organization: norxs Technology LLC",
+      "downloadLocation": "https://github.com/norxs-tech/safety-supervisor",
+      "homepage": "https://www.norxs.com/",
+      "filesAnalyzed": true,
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseDeclared": "LicenseRef-norxs-RI-1.0",
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved.",
+      "description": "AUTOSAR R25-11 style SEooC Safety-Supervisor Gateway reference implementation for NXP S32G Cortex-M7. Zero third-party runtime dependencies.",
+      "primaryPackagePurpose": "FIRMWARE",
+      "hasFiles": [
+        "SPDXRef-File-000",
+        "SPDXRef-File-001",
+        "SPDXRef-File-002",
+        "SPDXRef-File-003",
+        "SPDXRef-File-004",
+        "SPDXRef-File-005",
+        "SPDXRef-File-006",
+        "SPDXRef-File-007",
+        "SPDXRef-File-008",
+        "SPDXRef-File-009",
+        "SPDXRef-File-010",
+        "SPDXRef-File-011",
+        "SPDXRef-File-012",
+        "SPDXRef-File-013",
+        "SPDXRef-File-014",
+        "SPDXRef-File-015",
+        "SPDXRef-File-016",
+        "SPDXRef-File-017",
+        "SPDXRef-File-018",
+        "SPDXRef-File-019",
+        "SPDXRef-File-020",
+        "SPDXRef-File-021",
+        "SPDXRef-File-022",
+        "SPDXRef-File-023",
+        "SPDXRef-File-024",
+        "SPDXRef-File-025",
+        "SPDXRef-File-026",
+        "SPDXRef-File-027",
+        "SPDXRef-File-028",
+        "SPDXRef-File-029",
+        "SPDXRef-File-030",
+        "SPDXRef-File-031",
+        "SPDXRef-File-032",
+        "SPDXRef-File-033",
+        "SPDXRef-File-034",
+        "SPDXRef-File-035",
+        "SPDXRef-File-036",
+        "SPDXRef-File-037",
+        "SPDXRef-File-038",
+        "SPDXRef-File-039",
+        "SPDXRef-File-040",
+        "SPDXRef-File-041",
+        "SPDXRef-File-042",
+        "SPDXRef-File-043",
+        "SPDXRef-File-044",
+        "SPDXRef-File-045",
+        "SPDXRef-File-046",
+        "SPDXRef-File-047",
+        "SPDXRef-File-048",
+        "SPDXRef-File-049",
+        "SPDXRef-File-050",
+        "SPDXRef-File-051"
+      ],
+      "externalRefs": [
+        {
+          "referenceCategory": "OTHER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:github/norxs-tech/safety-supervisor@0.10.0"
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "fileName": "./.editorconfig",
+      "SPDXID": "SPDXRef-File-000",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "a1695777785f98f5bc835d631bca04f5d4b7759a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "05cd497d69b8b3dfec5cfa2b4ecd14b1ad265397e9f1f9a4ca9e1fef444ad12c"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./.gitattributes",
+      "SPDXID": "SPDXRef-File-001",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "be585aaa3330113583b8b0ada68a3704f880c638"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "6d32443fcf1b428c7d676429122e4b7423c8ddb2f58143be5c0f926b55752279"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./.github/PULL_REQUEST_TEMPLATE.md",
+      "SPDXID": "SPDXRef-File-002",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b157442fc341819f547ae8505c82f72218d96ee3"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "01bb61f0031e0b9a5872efb69dbb809481a600f738c75ae344b63df0b957543f"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./.github/dependabot.yml",
+      "SPDXID": "SPDXRef-File-003",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "4639b9fe854c09304caaf5f2971ad0e108ebd6db"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "14bed7d605dd1e00c5b3be715dc0fc3c6e308749299b57f3694a7952e9da9ec8"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./.github/workflows/ci.yml",
+      "SPDXID": "SPDXRef-File-004",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3855b889d9dcf36efc323c8a08c186421a6deef7"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4abc9941907648bf51095248e56dc44b6614457684a50de2446a87be9d191053"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./.github/workflows/codeql.yml",
+      "SPDXID": "SPDXRef-File-005",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b5796da36d8c95f713dad548c2c5fadc0f58c597"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bca5d1c8c6aa81b9d8fce05527bfbd820188d4ef6e03d497d0e08c461e83a9c7"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./.github/workflows/release.yml",
+      "SPDXID": "SPDXRef-File-006",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "0635645d98b1b2750c9d2ea271fb5e99eda9a13a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c0b4a99cea979bc2d7899a9f777eea9c334d849921aebdea17e66c9256a622b6"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./.gitignore",
+      "SPDXID": "SPDXRef-File-007",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "ac2e3905f77275c182bc47725849d558dc8838ad"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c5e66df1db4f6618fec8325d834d739fae4cda96e6a85f2ef88622aa3a23a732"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./CHANGELOG.md",
+      "SPDXID": "SPDXRef-File-008",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3f415b3faa836ddc9b658e7b22da783c6bc68206"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "78dcee09faf63981237072993e84c899c11696659931a59b3c4ce94244b5b817"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./CMakeLists.txt",
+      "SPDXID": "SPDXRef-File-009",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9b6268c4e4464c86937402b295b904edbd1e9ea6"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "8015ef2b411507255e0cc9affd8f92bb8093ad32289b06a0742badec9ae321b5"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./CONTRIBUTING.md",
+      "SPDXID": "SPDXRef-File-010",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1050c6455db32e47814f6df841566a512c5b589d"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "90dbf11b532cfe314928fe6baf3eac57774c59ba63257e8a2a4a75fe828008a4"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./LICENSE",
+      "SPDXID": "SPDXRef-File-011",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "451822e2755dc580963c1c952d41d097b6710212"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "34e34af4ad14e36920bd7a256df770d18080e5df002c4b25ed1a1d6930c9cbf6"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./NOTICE",
+      "SPDXID": "SPDXRef-File-012",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "cb5f15aecb596bd7469a84b6f371dff22b397bab"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "410d8138e64c60f5dd3a63f4ef0079edb5fdfcf611fe7b1dfefa1fdd66c86a0d"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./README.md",
+      "SPDXID": "SPDXRef-File-013",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "2088e16c425e15ea5ca21665892d053f8ace9a27"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1c1f3f90c565bdba3a561024400541b1f6aacc7fa148f1dd19603b6bb81ab425"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./SECURITY.md",
+      "SPDXID": "SPDXRef-File-014",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "be21a1a40729b9d2bfb8c708e5e97cd7c47e6d87"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7faef1ad9520f659ac6c7e91aa4e021101be7997e62ba8c43e93f3b495ddbb57"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./docs/COMPLIANCE.md",
+      "SPDXID": "SPDXRef-File-015",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "504ae3ab89f05828ec9759e2519c5f70a6dbd4e7"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1151c5c7e6e1e40298a4c1605d334feac86169c40d54b4f1855daa33b8cd3980"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./docs/HARA_ASS_SEooC_001.md",
+      "SPDXID": "SPDXRef-File-016",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "781f50daa4ce34e99b34dc5d9f2f4dc6c5fb014a"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9fdc081573cdb279c03f07ce256a575f8151ae34aeb1fbcbaadc942d351b2cd9"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./docs/SRS_TRACEABILITY.md",
+      "SPDXID": "SPDXRef-File-017",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "4660730a2c7efe158399937829bc5f5fbada4d7f"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9a35e244cb962216f1ba9ef88fd112fa8115a93d8d9322f40f4614f659fead4a"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./include/types/Platform_Types.h",
+      "SPDXID": "SPDXRef-File-018",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "821f0853834288cd097caed7a4a1ca5aaab3cbea"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "acb9f32a981a3a518b1519319bdcd33f1e3a8e3502741473caf2126fb5b35db2"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/OtaRollback.c",
+      "SPDXID": "SPDXRef-File-019",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "413c9ff1af4f55d40e20719f263ff286e0d5f66c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "fb7f0ac6dd27a6176f01adf3e24f33540a122c1101edc774e3d6cd4fb6df8a96"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/OtaRollback.h",
+      "SPDXID": "SPDXRef-File-020",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "2b78c5724913b7c40f2afb7e00e64ac3508086a6"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5f5a9cc33288cf41da7868bcb5660c831bc651a46d9e77db33b354c060468429"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/OtaRollback_Port.c",
+      "SPDXID": "SPDXRef-File-021",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "8dfb5d418db61f8fc840a38e4d84ac17925ddad5"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "92503b5b28e7b6aae014dfb0e7ebfec877a3b7a8791a465a825b7bfb50b7cb2e"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/csm/Csm.c",
+      "SPDXID": "SPDXRef-File-022",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "f3f512300925420510a17a6555956a7f7fd37370"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1319b05f7a7d2bb109f6758d4a92626d85d43369cbf3ad719fd981573c16c8b1"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/csm/Csm.h",
+      "SPDXID": "SPDXRef-File-023",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "bc3225bce335310c0721f830883ade54614661a4"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "d1f45e871dd3cc43fd449a64b27c15b976fcf7ef7cc5227ecc056d6180939eaf"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/dem/Dem.c",
+      "SPDXID": "SPDXRef-File-024",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "606d2ba28d7119f1d80de9d6b010970e2e2887af"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "82bb667f3812433930e5da94fd13941c3ead1a364a6ff6b13935765043ee8a3c"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/dem/Dem.h",
+      "SPDXID": "SPDXRef-File-025",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "0596510d388e35350c1b425f69e65d430895cf0c"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "9d2d0e403b342190e5662e0b83baed0b101415ae47e63061163e82e7174dd4b7"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/e2e/E2E.c",
+      "SPDXID": "SPDXRef-File-026",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "cb9ee015ebcc2883c0b594796523dbffc73fc3dd"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "bbef2239e07a8a6b52d8f65ccbe5dae774d646edaf3f381bdc232c5cd2f74ab8"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/e2e/E2E.h",
+      "SPDXID": "SPDXRef-File-027",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "4abc5e6a071b793e4491336ffb90b04ad8ceda13"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "378edeb77d56a2b964426b838415268e8a6ae78744afe26d0b399de6c9b5cbe3"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/memmap/MemMap.h",
+      "SPDXID": "SPDXRef-File-028",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "69633f6edc1eb9edbca466321b3a93652cd81e12"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "e7f91334371c07d17bc3e641c8f06de6466893b64845638576518a296795b4ee"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/wdgm/WdgM.c",
+      "SPDXID": "SPDXRef-File-029",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1b088e2a255d85decb4b4c896d2fd02e88e20f53"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cc9ace10ebe4ac8c3a06e1297999cf01e3cfca9265b24fc481f186ef81435636"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/bsw/wdgm/WdgM.h",
+      "SPDXID": "SPDXRef-File-030",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "9020e822313628e01a88a3ae6cb7b7ec0cd86774"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4e2b8974d49de5a095325ba839acdee489df52bce534814a9c16aa6060f5b521"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/cdd/ipc_ringbuffer/IPC_RingBuffer.c",
+      "SPDXID": "SPDXRef-File-031",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "4bc6face6334d63249a104e91421590e24b8036f"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2790825c107018c7397377dd6fce7c03e594c7d033b635c95fd6f74c8cc83b79"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/cdd/ipc_ringbuffer/IPC_RingBuffer.h",
+      "SPDXID": "SPDXRef-File-032",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "53004d4056650594c601ffa6a40c62f03384f528"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "2a135bbd7e564482fc639e85bb8f2bd5148f9a11298b8858025042db49c9755a"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/os/Mpu_S32G_M7.c",
+      "SPDXID": "SPDXRef-File-033",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "54403f43e6a38c3899b94a5e39b7483f53b724bb"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "82cbf5d5a319ef683ae9dcf58160109da7c2a522eaa3d663c872308b5908e48f"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/os/Mpu_S32G_M7.h",
+      "SPDXID": "SPDXRef-File-034",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "a6f103511ea76aba09a5f92b7981f888d2220427"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "149a20b8bb9ce5dbe6039683d0774e3032d9612a4e8ee11e55dc0d911df372ff"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/os/Os_Tick.h",
+      "SPDXID": "SPDXRef-File-035",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "37fcbf9021d29d6d22757707079a2ef348d6cea2"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "903fbf906c56b644633d4b4abe3c88bad01ec62a3f4bf9afeeadb24a1da0d912"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/os/Sbst.c",
+      "SPDXID": "SPDXRef-File-036",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b2e172607cf5dd0ce4b6fd905ea4a32a10d9f736"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4e90a113672a5f4d59f6de5d70e792b4dd24e7718ee3791579a92128fe71f238"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/os/Sbst.h",
+      "SPDXID": "SPDXRef-File-037",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3bca37342faf1172509c0369d4b1d1f5646668f8"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ef349c28adefb1425c53242866a0ada40f515e0ec8585c223ddf2fa68caa2aa0"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/os/startup_s32g_m7.c",
+      "SPDXID": "SPDXRef-File-038",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "2c04492450ec057e2cfbae3020f799cb0cfdf542"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "505f41c5ac117b5c9a7fcddd3a641d476642eb260837b9dae712b9d694b990c4"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/rte/Rte_SafetyArbitrator.h",
+      "SPDXID": "SPDXRef-File-039",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "535388cacbcdf983c212ea4a448eabba90cd4981"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5127867dfdb834b77cfa4797736d2aac894df7b49d37dbd6b4122d9fb733e8a6"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/rte/Rte_SafetyArbitrator_Stubs.c",
+      "SPDXID": "SPDXRef-File-040",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b7fde4c33fdbba000fa213735fad93d9289060a0"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b72e748e60b9e0108805c0f7b0033466bad8b4dcacb67680af71113fc846efdc"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/swc/swc_safe_state_mgr/SwcSafeStateMgr.c",
+      "SPDXID": "SPDXRef-File-041",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "a98d0b9a7f9c38bfc2bf2459b36a9eb2b59c0d4e"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "641107c15658b4b56bc6ebe43c258bbc6ec9a971dce2785a864e47b8449c7a6d"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/swc/swc_safe_state_mgr/SwcSafeStateMgr.h",
+      "SPDXID": "SPDXRef-File-042",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "1501ee0264d7140143196a07734ec025987a883f"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ca80be7d9ccf6ca9c155d343df1c3c3d6cb2668ca0156d7c3b04d89912adaa89"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/swc/swc_safety_arbitrator/SwcSafetyArbitrator.c",
+      "SPDXID": "SPDXRef-File-043",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "7b9faff40bcf940004ea9bb8fe32f2793fda59a0"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "789fa4c89de0df1c649e0dcd5822113710919b2f3ef289ae3ad82ef44be6f86e"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/swc/swc_vehicle_dynamics/SwcVehicleDynamics.c",
+      "SPDXID": "SPDXRef-File-044",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "a0eab09202681516b6ae691d373fee0579971030"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cb12a4cacad2c63929c3e1dd42d8603a834af917bb29cf4d7368d92988d0281b"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/m7_rtos/swc/swc_vehicle_dynamics/SwcVehicleDynamics.h",
+      "SPDXID": "SPDXRef-File-045",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "08807de42fabb9c3820e6f9adb7cf99b60252487"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "ebb13d11040819eadc897af83ae07b9948e177c3fccd5d06e18755fd9a60974e"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/qnx_a53/app_idps/app_idps.c",
+      "SPDXID": "SPDXRef-File-046",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "38fd43c1548c489f68bb41cef0a1dde707f38040"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "c6d1517aa8ec717f38beb3ec3070677885155b455f1c746b94a1b61a87e73ead"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./src/qnx_a53/app_idps/app_idps.h",
+      "SPDXID": "SPDXRef-File-047",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "a1af29f6636003372cd46469f23708ce5d2e341e"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f802475fe380d01c6240657c1ec58aa9bddb754a95256e78812399e32d508ba2"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./tests/test_main.c",
+      "SPDXID": "SPDXRef-File-048",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "fc146f2ffe3262835d18c19eb61b536813bd7f00"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f373645fc060d56306234570beefebfc9e6e7a38194cba7b768fb3f18b682522"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./tools/cppcheck_suppressions.txt",
+      "SPDXID": "SPDXRef-File-049",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "140031f9ed3eeb99c75cbc694d7f810f62292e0b"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "41bf15821a4cce414f20ba9a5344bf02efb8266f828e35fd53300677dbcb8830"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./tools/generate_sbom.py",
+      "SPDXID": "SPDXRef-File-050",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3c8320fa322f37f5354887428ccbef8433885f10"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3d5a7b1ed6b593cb7344e3df4bd28a0258e297d9b5658fb9eae21236ef693b53"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./tools/s32g_m7_safety.ld",
+      "SPDXID": "SPDXRef-File-051",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "b8aef565b53cac018f8fe0d93029d1fc67e2f916"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "3794ed37445c085afb9121f5d6ca9569d4dee2165748231933747c4ed23ebec4"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    }
+  ],
+  "hasExtractedLicensingInfos": [
+    {
+      "licenseId": "LicenseRef-norxs-RI-1.0",
+      "name": "norxs Reference Implementation License v1.0",
+      "extractedText": "See LICENSE file in the repository root. Permits viewing, evaluation, citation with attribution, and contribution; commercial use requires a separate license agreement with norxs Technology LLC.",
+      "seeAlsos": [
+        "https://github.com/norxs-tech/safety-supervisor/blob/main/LICENSE"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relatedSpdxElement": "SPDXRef-Package-SafetySupervisor",
+      "relationshipType": "DESCRIBES"
+    }
+  ]
+}
