@@ -2,10 +2,10 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "name": "norxs-safety-supervisor-0.10.0",
-  "documentNamespace": "https://www.norxs.com/spdx/safety-supervisor-0.10.0-d33a5716-dbfe-4c5c-a3d9-3b0fae6a2bd3",
+  "name": "norxs-safety-supervisor-0.10.1",
+  "documentNamespace": "https://www.norxs.com/spdx/safety-supervisor-0.10.1-17ccfb5f-60fc-4cd7-acad-d801cf938ed6",
   "creationInfo": {
-    "created": "2026-12-22T14:11:17Z",
+    "created": "2026-12-22T14:23:39Z",
     "creators": [
       "Organization: norxs Technology LLC",
       "Tool: norxs-sbom-generator-1.0"
@@ -19,7 +19,7 @@
     {
       "name": "safety-supervisor",
       "SPDXID": "SPDXRef-Package-SafetySupervisor",
-      "versionInfo": "0.10.0",
+      "versionInfo": "0.10.1",
       "supplier": "Organization: norxs Technology LLC",
       "originator": "Organization: norxs Technology LLC",
       "downloadLocation": "https://github.com/norxs-tech/safety-supervisor",
@@ -92,7 +92,7 @@
         {
           "referenceCategory": "OTHER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:github/norxs-tech/safety-supervisor@0.10.0"
+          "referenceLocator": "pkg:github/norxs-tech/safety-supervisor@0.10.1"
         }
       ]
     }
@@ -142,11 +142,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "b157442fc341819f547ae8505c82f72218d96ee3"
+          "checksumValue": "8c3e1a4c883ab3dc78b471964f05504eb050f3f3"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "01bb61f0031e0b9a5872efb69dbb809481a600f738c75ae344b63df0b957543f"
+          "checksumValue": "205ca75490145d7ff789b5bf76f9a048edf46b3ce824f1ff1722c3eec1240077"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -256,11 +256,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "58a61e1a527cc3ce82f9f70b100dd3a8e820dc75"
+          "checksumValue": "baf05d838d8aaec1f9c118861760e14d7d70e07d"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "1473a3aaff76636f9ec4288d0ee43c4f1b8c254223ac30c17d68cf4bf9432306"
+          "checksumValue": "89c2f4be385ed2d216201db9ac151412bfd845c3df4f70460e3a446babe39c27"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -275,11 +275,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "3a94b21e77c4cbbad03179dcd7d9173da84e0665"
+          "checksumValue": "0404946401aef9d53dbded49f3c0a67ed5311a03"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "8ca1a8e65304b8a77462c017d54d35934353fcd3770f4b434e65185f85b38792"
+          "checksumValue": "0daff6b71e8ade0b4050595132679dca73f300f2d73214c24107dd0b46804730"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -294,11 +294,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "a22f7f11e330ab8a0ecf1e35e0f057030908a6a5"
+          "checksumValue": "cf68d1095440c62c1ef22ccdbd6ad7ab22af45d8"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "07f6e058bf041b762943175eec56a8f4e2b3a24f9718c651db13497eb953ba26"
+          "checksumValue": "c34425278f3607ebd6d2a2a24977e24dd25e650ddd27c6bf3d81091464b227c5"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -313,11 +313,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "451822e2755dc580963c1c952d41d097b6710212"
+          "checksumValue": "6b096723a629474cc6effa0b1ed92fcc58497662"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "34e34af4ad14e36920bd7a256df770d18080e5df002c4b25ed1a1d6930c9cbf6"
+          "checksumValue": "e910426a3420796b5c2d1b4a64c96a90f3e6b2af0fefe370b3e6b4b47e0e4953"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -351,11 +351,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "75bb4c208658e6ed6449a4568dcc17459f01bf4c"
+          "checksumValue": "8ff36153c9d54341ee9dda59eb1c7d1357542b05"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "17e324eb5b4dcc552bd8fc36313cdba03d475f4124986a10f59b536fa28aa772"
+          "checksumValue": "ca9a41dd7575471a6a56474c61a56681e3d5e2d8c7900e6600bc363bab3ab09c"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -389,11 +389,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "a6f13f6d67d8c1ffab8ce7514b28c3aadf16ca90"
+          "checksumValue": "f9891a5ac4b7d5714fa8bde131ca69aca8d4f7ec"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "698c6731401f99c8d2ef57cfe23dea9f7271b9dd7956b6ef9d260c86601407dd"
+          "checksumValue": "0fcd17a1fc58210663c407118c1cc21b2b745a4f9746c08b6aba42340fccc6f7"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -408,11 +408,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "dd810cc0ab1c26714dfd037b21a5a05fcc2f7adc"
+          "checksumValue": "fa3c330621b17bc588874decdf1d750ce278329b"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "07a34ca2f4d3b45eba9a8d5e71b8abb008fe7956dd529cbcfeeb1d725b6e0104"
+          "checksumValue": "71ee5af60b5912a1b0355805193f1c016e99e142da5919e5364ec2f88c1cbe3a"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -427,11 +427,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "990a7f7ff08ee517425a0d93a8f24c1818649b38"
+          "checksumValue": "7b383444a250c6f5a67a97e7237879d78513617b"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "e5292ccb9413973d476546cb96ac0dd00f41140a1e490494c41ace5cf92e93b2"
+          "checksumValue": "77e74f75d458a40f206440d55166c12d2ed86f37d25aed9350973a626c952504"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -1111,11 +1111,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "a5ce73af79bba12b90d6b2c2083d78c78b0ae88c"
+          "checksumValue": "962de09dbabf2557ac25898db3244c286a72363e"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "23d612882fcdbbf11c02de9d619dd5c63f843b65917cb498c0fe496d16f5b6a4"
+          "checksumValue": "fe913ec4a58303055d2652e9242f1bc31967a18b87186838637ca2c3a1589819"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",

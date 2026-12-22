@@ -1,6 +1,6 @@
 # Software Safety Requirements & Traceability Matrix
 
-**Document:** ASS-SEooC-SRS-001, version 0.10.0, 2026-12-22 \
+**Document:** ASS-SEooC-SRS-001, version 0.10.1, 2026-12-22 \
 **Scope:** software safety requirements (ISO 26262-6:2018, clause 6) and their verification (clauses 9
 to 11) for the Cortex-M7 \
 **Source:** safety goals of the [hazard analysis](HARA_ASS_SEooC_001.md)

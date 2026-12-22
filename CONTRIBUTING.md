@@ -148,7 +148,7 @@ requests.** Follow the coordinated disclosure process in [SECURITY.md](SECURITY.
   (`@file`, `@brief`, `@author`, `@copyright`, `@standards`), enforced by the
   `compliance-scan` CI job.
 - After adding, removing, or modifying files, regenerate the SBOM and commit it:
-  `python3 tools/generate_sbom.py 0.10.0`, the `supply-chain-compliance` CI job
+  `python3 tools/generate_sbom.py 0.10.1`, the `supply-chain-compliance` CI job
   fails if any repository file is missing from the SBOM.
 
 ## Contact

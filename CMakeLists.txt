@@ -30,7 +30,7 @@
 cmake_minimum_required(VERSION 3.26 FATAL_ERROR)
 
 project(AutonomousSafetySupervisor
-    VERSION 0.10.0
+    VERSION 0.10.1
     DESCRIPTION "norxs SEooC Safety-Supervisor Gateway: AUTOSAR R25-11 ASIL D"
     LANGUAGES C
 )

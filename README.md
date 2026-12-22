@@ -9,13 +9,13 @@ A reference implementation by [norxs Technology LLC](https://www.norxs.com/).
 
 | | |
 |---|---|
-| **Version** | 0.10.0 · [Releases](https://github.com/norxs-tech/safety-supervisor/releases) · [Changes](CHANGELOG.md) |
+| **Version** | 0.10.1 · [Releases](https://github.com/norxs-tech/safety-supervisor/releases) · [Changes](CHANGELOG.md) |
 | **Language** | C11, MISRA C:2023 as coding guideline |
 | **Target** | NXP S32G: Cortex-M7; firewall library for the Cortex-A53 with QNX |
 | **Designed for** | ISO 26262 (ASIL D, SEooC), AUTOSAR R25-11 Classic Platform, UN R155 |
 | **Compliance** | [ISO/IEC 5230, ISO/IEC 18974 and NIST CSF 2.0](docs/COMPLIANCE.md) |
 | **Part of** | [Zonal E/E reference stack](https://www.norxs.com/capability/zonal#safety-supervisor), www.norxs.com |
-| **Bill of materials** | [SPDX 2.3](sbom/safety-supervisor-0.10.0.spdx.json) |
+| **Bill of materials** | [SPDX 2.3](sbom/safety-supervisor-0.10.1.spdx.json) |
 | **License** | [norxs Reference Implementation License v1.0](LICENSE) |
 
 ## Overview
@@ -207,7 +207,7 @@ of its origin. To check a download:
 
 ```bash
 sha256sum --check SHA256SUMS
-gh attestation verify safety-supervisor-0.10.0.tar.gz --repo norxs-tech/safety-supervisor
+gh attestation verify safety-supervisor-0.10.1.tar.gz --repo norxs-tech/safety-supervisor
 ```
 
 ## Support and security
@@ -222,8 +222,8 @@ gh attestation verify safety-supervisor-0.10.0.tar.gz --repo norxs-tech/safety-s
 
 ## License
 
-[norxs Reference Implementation License v1.0](LICENSE). The source can be read and evaluated;
-use in a product requires a [commercial license](https://www.norxs.com/licensing).
+[norxs Reference Implementation License v1.0](LICENSE). The source can be read, compiled and
+run for evaluation; use in a product requires a [commercial license](https://www.norxs.com/licensing).
 
 norxs supplies the license together with the work that a vehicle programme needs:
 ISO 26262 work products (HARA, FMEA, FTA, DFA), ISO/SAE 21434 and UN R155 work products, ASPICE

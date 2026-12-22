@@ -19,7 +19,7 @@ import sys
 import uuid
 import datetime
 
-VERSION = sys.argv[1] if len(sys.argv) > 1 else "0.10.0"
+VERSION = sys.argv[1] if len(sys.argv) > 1 else "0.10.1"
 SKIP_DIRS_KEEP_GITHUB = {"build", ".git", "sbom"}  # .github IS catalogued
 
 

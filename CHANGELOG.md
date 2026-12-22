@@ -3,6 +3,10 @@
 All notable changes are listed here. The versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.10.1] - 2026-12-22
+
+- License: compiling and running the software for evaluation is permitted.
+
 ## [0.10.0] - 2026-12-22
 
 ### Security
