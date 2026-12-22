@@ -5,7 +5,7 @@
  *              Profile 5 (IPC frames) and Profile 22 (short frames of fixed length).
  *              Both CRCs use a 256-entry table in ROM.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_E2ELibrary
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_E2ELibrary
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -19,7 +19,7 @@
 
 #include "E2E.h"
 
-/* MISRA C:2023 Rule 20.1 — MemMap open */
+/* MISRA C:2023 Rule 20.1: MemMap open */
 #define E2E_START_SEC_CONST_UNSPECIFIED
 #include "MemMap.h"
 
@@ -93,7 +93,7 @@ static const uint8 E2E_Crc8H2FTable[256U] = {
 #define E2E_STOP_SEC_CONST_UNSPECIFIED
 #include "MemMap.h"
 
-/* MISRA C:2023 Rule 20.1 — MemMap open for code */
+/* MISRA C:2023 Rule 20.1: MemMap open for code */
 #define E2E_START_SEC_CODE
 #include "MemMap.h"
 
@@ -110,7 +110,7 @@ uint16 E2E_CRC16_CCITT(
 
     if (Data == NULL_PTR)
     {
-        /* MISRA C:2023 Rule 15.5 — single exit with error value */
+        /* MISRA C:2023 Rule 15.5: single exit with error value */
         crc = 0x0000U;
     }
     else
@@ -230,7 +230,7 @@ static uint16 E2E_P5ComputeCrc(
 }
 
 /*=====================================================================================
- * E2E Profile 5 — Init
+ * E2E Profile 5: Init
  *====================================================================================*/
 Std_ReturnType E2E_P5ProtectInit(E2E_P5ProtectStateType * const State)
 {
@@ -259,7 +259,7 @@ Std_ReturnType E2E_P5CheckInit(E2E_P5CheckStateType * const State)
 }
 
 /*=====================================================================================
- * E2E Profile 5 — Protect
+ * E2E Profile 5: Protect
  *====================================================================================*/
 Std_ReturnType E2E_P5Protect(
     const E2E_P5ConfigType    * const Config,
@@ -302,7 +302,7 @@ Std_ReturnType E2E_P5Protect(
 }
 
 /*=====================================================================================
- * E2E Profile 5 — Check
+ * E2E Profile 5: Check
  *====================================================================================*/
 Std_ReturnType E2E_P5Check(
     const E2E_P5ConfigType    * const Config,
@@ -319,7 +319,7 @@ Std_ReturnType E2E_P5Check(
 
     if (Status == NULL_PTR)
     {
-        /* Status output unavailable — reject without dereference (CERT EXP34-C) */
+        /* Status output unavailable, reject without dereference (CERT EXP34-C) */
         retVal = E_NOT_OK;
     }
     else if ((Config == NULL_PTR) || (State == NULL_PTR) || (Data == NULL_PTR))
@@ -384,7 +384,7 @@ static uint8 E2E_P22ComputeCrc(
 }
 
 /*=====================================================================================
- * E2E Profile 22 — Init
+ * E2E Profile 22: Init
  *====================================================================================*/
 Std_ReturnType E2E_P22ProtectInit(E2E_P22ProtectStateType * const State)
 {
@@ -413,7 +413,7 @@ Std_ReturnType E2E_P22CheckInit(E2E_P22CheckStateType * const State)
 }
 
 /*=====================================================================================
- * E2E Profile 22 — Protect
+ * E2E Profile 22: Protect
  *====================================================================================*/
 Std_ReturnType E2E_P22Protect(
     const E2E_P22ConfigType   * const Config,
@@ -452,7 +452,7 @@ Std_ReturnType E2E_P22Protect(
 }
 
 /*=====================================================================================
- * E2E Profile 22 — Check
+ * E2E Profile 22: Check
  *====================================================================================*/
 Std_ReturnType E2E_P22Check(
     const E2E_P22ConfigType   * const Config,
@@ -468,7 +468,7 @@ Std_ReturnType E2E_P22Check(
 
     if (Status == NULL_PTR)
     {
-        /* Status output unavailable — reject without dereference (CERT EXP34-C) */
+        /* Status output unavailable, reject without dereference (CERT EXP34-C) */
         retVal = E_NOT_OK;
     }
     else if ((Config == NULL_PTR) || (State == NULL_PTR) || (Data == NULL_PTR))

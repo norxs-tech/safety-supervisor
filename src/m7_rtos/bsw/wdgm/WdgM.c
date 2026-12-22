@@ -1,14 +1,14 @@
 /**
  * =====================================================================================
  * @file        WdgM.c
- * @brief       AUTOSAR R25-11 Watchdog Manager — Full Implementation
+ * @brief       AUTOSAR R25-11 Watchdog Manager: Full Implementation
  *              Implements alive supervision (indication counting per window),
  *              deadline supervision (timestamp delta check), and hardware SWT
  *              (Software Watchdog Timer) service on NXP S32G.
  *              On supervision failure: calls Dem_SetEventStatus() and withholds
  *              hardware watchdog refresh to trigger controlled system reset.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_WatchdogManager
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_WatchdogManager
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -26,7 +26,7 @@
 
 /*=====================================================================================
  * NXP S32G Software Watchdog Timer (SWT) Register Base
- * (MCAL abstraction — mapped via Wdg MCAL driver in production)
+ * (MCAL abstraction, mapped via Wdg MCAL driver in production)
  *====================================================================================*/
 /* SWT instance for this core; address as in the public S32G2 device tree of Linux.
  * The integrator overrides it when the core uses another instance. */
@@ -147,7 +147,7 @@ static WdgM_EntityStateType WdgM_Entities[WDGM_NUM_ENTITIES] =
 
 static void WdgM_ServiceHardwareWatchdog(void)
 {
-    /* Two-word service sequence per NXP S32G Reference Manual §48.5 */
+    /* Two-word service sequence per NXP S32G Reference Manual, chapter on the SWT */
     SWT_REG32(S32G_SWT0_BASE_ADDR, S32G_SWT_SR_OFFSET) = S32G_SWT_SERVICE_KEY1;
     SWT_REG32(S32G_SWT0_BASE_ADDR, S32G_SWT_SR_OFFSET) = S32G_SWT_SERVICE_KEY2;
 }
@@ -222,7 +222,7 @@ Std_ReturnType WdgM_Init(void)
 }
 
 /*=====================================================================================
- * WdgM_MainFunction — Called every 5ms from OS Alarm
+ * WdgM_MainFunction: called every 5ms from OS Alarm
  *====================================================================================*/
 void WdgM_MainFunction(void)
 {
@@ -232,7 +232,7 @@ void WdgM_MainFunction(void)
 
     if (WdgM_Initialized != TRUE)
     {
-        return; /* MISRA C:2023 Rule 15.5 — single-exit via early guard */
+        return; /* MISRA C:2023 Rule 15.5: single-exit via early guard */
     }
 
     WdgM_MainFunctionTick_ms += 5U;
@@ -261,7 +261,7 @@ void WdgM_MainFunction(void)
 
     if (WdgM_GlobalStatus == WDGM_GLOBAL_STATUS_OK)
     {
-        /* All entities healthy — service the hardware watchdog */
+        /* All entities healthy: service the hardware watchdog */
         WdgM_ServiceHardwareWatchdog();
     }
     /* If global status FAILED: watchdog NOT serviced → hardware reset after timeout */
@@ -369,7 +369,7 @@ Std_ReturnType WdgM_GetLocalStatus(
 }
 
 /*=====================================================================================
- * WdgM_PerformReset — Emergency path (called by Safe State Manager)
+ * WdgM_PerformReset: Emergency path (called by Safe State Manager)
  *====================================================================================*/
 void WdgM_PerformReset(void)
 {

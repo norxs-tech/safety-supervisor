@@ -1,17 +1,14 @@
 # Software Safety Requirements & Traceability Matrix
 
-Document: ASS-SEooC-SRS-001 · Version 0.10.0 · 2026-12-22
-Project: norxs Autonomous Safety-Supervisor Gateway (SEooC)
-Scope: ISO 26262-6 §6 (software safety requirements) and §9/§11 (verification)
-traceability for the Cortex-M7 safety core. Hazard-level derivation: see
-`docs/HARA_ASS_SEooC_001.md`. Compliance program: see `docs/COMPLIANCE.md`.
+**Document:** ASS-SEooC-SRS-001, version 0.10.0, 2026-12-22 \
+**Scope:** software safety requirements (ISO 26262-6:2018, clause 6) and their verification (clauses 9
+to 11) for the Cortex-M7 \
+**Source:** safety goals of the [hazard analysis](HARA_ASS_SEooC_001.md)
 
-Legend — Verification: **UT** unit test (ctest case, ASan+UBSan), **SA** static
+Legend: Verification: **UT** unit test (ctest case, ASan+UBSan), **SA** static
 analysis (cppcheck CI gate), **BLD** build-time gate (`-Werror` / linker /
 stack-usage CI), **REV** design review artifact. CI job names refer to
 `.github/workflows/ci.yml`.
-
----
 
 ## 1. End-to-End Protection (BSW/E2E)
 
@@ -40,8 +37,8 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 
 | Req ID | Requirement | ASIL | Implementation | Verification | CI Job |
 |---|---|---|---|---|---|
-| SSR-WDG-001 | Detect missing alive indications of any supervised entity within one 10ms window and set local + global status FAILED | D | `WdgM_MainFunction` alive evaluation | UT `wdgm_supervision_test` (starvation case) | unit-tests |
-| SSR-WDG-002 | Detect entry→exit deadline overrun (> 8ms) on the OS tick and set local status EXPIRED until the next initialisation | D | `WdgM_CheckpointReached` deadline check | UT `wdgm_supervision_test` (deadline case) | unit-tests |
+| SSR-WDG-001 | Detect missing alive indications of any supervised entity within one 10 ms window and set local + global status FAILED | D | `WdgM_MainFunction` alive evaluation | UT `wdgm_supervision_test` (starvation case) | unit-tests |
+| SSR-WDG-002 | Detect entry→exit deadline overrun (> 8 ms) on the OS tick and set local status EXPIRED until the next initialisation | D | `WdgM_CheckpointReached` deadline check | UT `wdgm_supervision_test` (deadline case) | unit-tests |
 | SSR-WDG-003 | Service the hardware SWT only while global status is OK, so a FAILED supervision state leads to hardware reset into safe state | D | SWT service gating in `WdgM_MainFunction` | UT (shadow registers) + REV | unit-tests |
 | SSR-WDG-004 | Reject checkpoint reports from unknown supervised entities | D | SEID lookup guard | UT `wdgm_supervision_test` | unit-tests |
 
@@ -50,7 +47,7 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 | Req ID | Requirement | ASIL | Implementation | Verification | CI Job |
 |---|---|---|---|---|---|
 | SSR-DEM-001 | Confirm a DTC only after the configured debounce threshold of PREFAILED reports | B | counter-based debouncing in `Dem_SetEventStatus` | UT `dem_diagnostics_test` | unit-tests |
-| SSR-DEM-002 | Maintain ISO 14229-1 §11.2.1 UDS status bits (testFailed, pendingDTC, confirmedDTC) and expose them for service $19 | B | `Dem_GetEventUdsStatus` | UT `dem_diagnostics_test` | unit-tests |
+| SSR-DEM-002 | Maintain the UDS status bits of ISO 14229-1, annex D (testFailed, pendingDTC, confirmedDTC) and expose them for service $19 | B | `Dem_GetEventUdsStatus` | UT `dem_diagnostics_test` | unit-tests |
 | SSR-DEM-003 | Reject unknown event IDs and undefined status values without mutating event state | B | validation-before-mutation in `Dem_SetEventStatus` | UT `dem_diagnostics_test` (regression for 0.9.1 fix) | unit-tests |
 
 ## 5. OS Layer: Startup, Scheduling, FFI (os/)
@@ -58,7 +55,7 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 | Req ID | Requirement | ASIL | Implementation | Verification | CI Job |
 |---|---|---|---|---|---|
 | SSR-OS-001 | Establish a valid C runtime before main(): enable FPU (hard-float ABI prerequisite), copy .data, zero .bss including all MPU-isolated NOLOAD SWC sections | D | `Reset_Handler` | BLD (link, entry symbol) + SBST FPU/vector checks | build-m7 |
-| SSR-OS-002 | Execute the 10ms safety chain (IPC→VD→SA→SSM) run-to-completion in fixed order; worst-case fault reaction ≤ FTTI 20ms | D | `Os_Task10ms`, non-preemptive cyclic scheduler | REV (FTTI argument in file header) + SSR-WDG-002 runtime monitor | build-m7 |
+| SSR-OS-002 | Execute the 10 ms safety chain (IPC→VD→SA→SSM) run-to-completion in fixed order; worst-case fault reaction ≤ FTTI 20 ms | D | `Os_Task10ms`, non-preemptive cyclic scheduler | REV (FTTI argument in file header) + SSR-WDG-002 runtime monitor | build-m7 |
 | SSR-OS-003 | Enforce spatial FFI: no write to code memory, no execution from RAM, faults on access outside the defined map | D | `Mpu_Init` (PRIVDEFENA=0, 6 PMSAv7 regions); MemManage→safe state | REV + BLD (region map mirrors .ld) | build-m7, misra-lint |
 | SSR-OS-004 | Verify RAM integrity at startup with a March test (DC ≈ 90% stuck-at per ISO 26262-5 Table D.1); a failed test shall prevent scheduler start | D | `Sbst_RamMarchC`, `Sbst_Run` gate in `Os_InitRuntime` | UT `sbst_ram_march_test` | unit-tests |
 | SSR-OS-005 | Verify vector table integrity and FPU enablement at startup | D | `Sbst_Run` (target checks) | REV + BLD | build-m7 |
@@ -70,11 +67,13 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 
 | Req ID | Requirement | ASIL | Implementation | Verification | CI Job |
 |---|---|---|---|---|---|
-| SSR-SWC-001 | Never pass on a steering angle outside the envelope; enter the safe state at the second violation in a row | D | `SwcSafetyArbitrator.c` steps 4 and 5 | UT `safety_arbitrator_test` | unit-tests |
+| SSR-SWC-001 | Never pass on a steering angle above the limit of speed and friction, also not at high speed; enter the safe state at the second violation in a row, hold the last permitted angle and return it to zero without a step | D | `SwcSafetyArbitrator.c` steps 4 and 5 | UT `safety_arbitrator_test` | unit-tests |
 | SSR-SWC-002 | Reject AI commands, speed and friction values that are NaN or infinite | D | `SA_IsFiniteF32`, `VD_SetRawSensors` | UT `safety_arbitrator_test`, `vehicle_dynamics_test` | unit-tests |
 | SSR-SWC-003 | Reject yaw rate and acceleration outside their bounds in the same cycle | D | `SwcSafetyArbitrator.c` steps 3 and 4 | UT `safety_arbitrator_test` | unit-tests |
 | SSR-SWC-004 | Brake and return the steering to zero in the safe state, and keep it until it is released | D | `SwcSafeStateMgr.c` | UT `safety_arbitrator_test` | unit-tests |
 | SSR-SWC-005 | Release no AI command without valid sensor data; keep a sensor fault as long as it lasts | D | `SwcVehicleDynamics.c` | UT `vehicle_dynamics_test` | unit-tests |
+
+| SSR-SWC-006 | Accept an estimate of the available road friction only as a finite value above 0 and up to 1.0, and use it for 100 ms; without it use the friction in use, not below 0.10 | D | `VD_SetRoadFriction`, `SA_MaxLateralAccel_mps2` | UT `safety_arbitrator_test`, `vehicle_dynamics_test` | unit-tests |
 
 ## 7. Data Integrity Mechanisms (Platform)
 
@@ -86,29 +85,28 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 
 | Req ID | Requirement | ASIL | Implementation | Verification | CI Job |
 |---|---|---|---|---|---|
-| SSR-SEC-001 | Authenticate chassis-bound frames with CMAC-AES-128 via the HSE; report MAC failures to DEM | D | `Csm.c` HSE MU descriptors | SA + REV (HSE HIL required — AoU-5) | misra-lint |
-| SSR-SEC-002 | Start a new firmware only when the port reports a valid signature; commit it after 25 boots; return to the previous bank after a watchdog reset (UN R156) | B | `OtaRollback.c`; signature check in the integrator's port | UT `ota_rollback_test`; HIL for the port (AoU-5) | unit-tests |
+| SSR-SEC-001 | Authenticate chassis-bound frames with CMAC-AES-128 via the HSE; report MAC failures to DEM | D | `Csm.c` HSE MU descriptors | SA + REV; HIL with the HSE by the integrator | misra-lint |
+| SSR-SEC-002 | Start a new firmware only when the port reports a valid signature; commit it after 25 boots; return to the previous bank after a watchdog reset (UN R156) | B | `OtaRollback.c`; signature check in the integrator's port | UT `ota_rollback_test`; HIL for the port by the integrator | unit-tests |
 | SSR-SEC-003 | Forward an AI command only with a valid MAC; drop unknown services, wrong lengths and datagrams above the rate limit (UN R155) | D | `app_idps.c` | UT `idps_firewall_test` | unit-tests |
 
----
-
-## Coverage Summary (CI-measured, unit-tested modules)
+## Coverage of the modules with unit tests
 
 | Metric | Value | Gate |
 |---|---|---|
-| Line coverage (all modules with unit tests) | 96.1% | ≥ 80% (`unit-tests` job, gcovr) |
-| Function coverage | 98.9% | report-only |
-| Branch coverage | 80.3% | report-only (roadmap: MC/DC via commercial tooling) |
+| Line coverage (all modules with unit tests) | 96.5 % | ≥ 90 % (`unit-tests` job, gcovr) |
+| Function coverage | 98.9 % | reported |
+| Branch coverage | 81.3 % | reported |
 
-## Open Items / Assumptions of Use for the Integrator
+## Open Items
 
-- AoU-5: SSR-SEC-001 and the OTA port require hardware-in-the-loop verification
-  against real HSE firmware; they are not verified in this repository.
-- AoU-6: `OS_CORE_CLOCK_HZ` (default 400MHz) must match the integrator's clock
-  tree configuration for correct SysTick timing.
-- AoU-7: `__stack_chk_guard` shall be re-seeded from the HSE TRNG during
-  production provisioning.
-- Roadmap: WdgM logical (program-flow) supervision; MC/DC coverage evidence;
-  fault-injection campaign on the March test and E2E checkers.
+| Item | Who |
+|---|---|
+| SSR-SEC-001 and the OTA port need tests on hardware with the HSE firmware | Integrator |
+| `OS_CORE_CLOCK_HZ` (400 MHz by default) must match the clock tree of the device | Integrator |
+| `__stack_chk_guard` is to be set from the random number generator of the HSE | Integrator |
+| Supervision of the program flow in `WdgM` | Not implemented |
+| MC/DC coverage | Not measured |
 
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+The assumptions of use are in section 7 of the [hazard analysis](HARA_ASS_SEooC_001.md).
+
+(c) 2026 norxs Technology LLC

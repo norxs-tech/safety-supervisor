@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="976" height="514" viewBox="0 0 976 514" role="img" aria-labelledby="t d">
+<title id="t">Structure of the safety supervisor</title>
+<desc id="d">The firewall library on the Cortex-A53 passes checked commands through a protected ring buffer. On the Cortex-M7, vehicle dynamics, safety arbitrator and safe state manager run every 10 ms and command the chassis. Basic software supervises them.</desc>
+<style>
+.bg{fill:#fff;stroke:#dde2e9}
+.m-t{font:500 14.5px 'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#10151f}.m-s{font:500 11px 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:.02em;fill:#4a5568}
+.m-l{font:500 11px 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:.04em;fill:#4a5568}.m-l--signal,.m-l--dash{fill:#0869c9}.m-l--safe{fill:#c8261c}
+.m-c{font:500 11px 'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;letter-spacing:.06em;fill:#4a5568}
+.m-b{fill:#fff;stroke:#c3cbd6;stroke-width:1.3}.m-ours{stroke:#0869c9;stroke-width:1.6}.m-ink{stroke:#10151f}.m-soft{fill:#f6f7f9}.m-red{stroke:#c8261c}
+.m-frame{fill:#f6f7f9;stroke:#c3cbd6;stroke-width:1.2;stroke-dasharray:6 5}.m-bus{fill:#10151f}.m-rule{fill:none;stroke:#dde2e9}
+.m-k{fill:none;stroke:#4a5568;stroke-width:1.5}.m-k--signal{stroke:#0869c9}.m-k--net{stroke:#8f9aab}
+.m-k--dash{stroke:#0869c9;stroke-dasharray:2 5;stroke-linecap:round;stroke-width:2}.m-k--safe{stroke:#c8261c}
+.m-mq{fill:#0869c9}.m-mn{fill:#8f9aab}.m-mr{fill:#c8261c}.m-mp{fill:#10151f}
+.h{font:600 15px 'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#10151f}.p{font:400 13px 'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#4a5568}.v{font:500 12px 'IBM Plex Sans','Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#10151f}
+</style>
+<rect class="bg" x=".5" y=".5" width="975" height="513" rx="6"/>
+<g transform="translate(28 28)">
+<defs>
+<marker id="f-power" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mp" d="M0 0.4 L8 4 L0 7.6 Z"/></marker>
+<marker id="f-signal" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mq" d="M0 0.4 L8 4 L0 7.6 Z"/></marker>
+<marker id="f-net" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mn" d="M0 0.4 L8 4 L0 7.6 Z"/></marker>
+<marker id="f-dash" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mq" d="M0 0.4 L8 4 L0 7.6 Z"/></marker>
+<marker id="f-safe" viewBox="0 0 8 8" refX="7.6" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path class="m-mr" d="M0 0.4 L8 4 L0 7.6 Z"/></marker></defs>
+<rect class="m-frame" x="0" y="0" width="214" height="408"/>
+<text class="m-c" x="14" y="22">Cortex-A53</text>
+<rect class="m-frame" x="246" y="0" width="674" height="408"/>
+<text class="m-c" x="260" y="22">Cortex-M7 · 10 ms task</text>
+<path class="m-k m-k--signal" d="M107 98 V140" marker-end="url(#f-signal)"/>
+<path class="m-k m-k--signal" d="M194 176 H268" marker-end="url(#f-signal)"/>
+<path class="m-k m-k--signal" d="M442 67.9976 H496" marker-end="url(#f-signal)"/>
+<path class="m-k m-k--signal" d="M442 175.999 H496" marker-end="url(#f-signal)"/>
+<path class="m-k m-k--safe" d="M680 67.9976 H734" marker-end="url(#f-safe)"/>
+<path class="m-k m-k--safe" d="M817 98 V152" marker-end="url(#f-safe)"/>
+<path class="m-k m-k--signal" d="M680 182.002 H734" marker-end="url(#f-signal)"/>
+<rect class="m-b m-soft" x="20" y="38" width="174" height="60"/>
+<text class="m-t" x="107" y="64.5" text-anchor="middle">SOA gateway</text>
+<text class="m-s" x="107" y="81.5" text-anchor="middle">autosar-soa-gateway</text>
+<rect class="m-b m-ours" x="20" y="140" width="174" height="72"/>
+<text class="m-t" x="107" y="172.5" text-anchor="middle">app_idps</text>
+<text class="m-s" x="107" y="189.5" text-anchor="middle">filter, rate, CMAC</text>
+<rect class="m-b m-ours" x="268" y="140" width="174" height="72"/>
+<text class="m-t" x="355" y="172.5" text-anchor="middle">IPC_RingBuffer</text>
+<text class="m-s" x="355" y="189.5" text-anchor="middle">E2E Profile 5</text>
+<rect class="m-b m-ours" x="268" y="38" width="174" height="60"/>
+<text class="m-t" x="355" y="64.5" text-anchor="middle">SwcVehicleDynamics</text>
+<text class="m-s" x="355" y="81.5" text-anchor="middle">plausibility</text>
+<rect class="m-b m-ours" x="496" y="38" width="184" height="174"/>
+<text class="m-t" x="588" y="114" text-anchor="middle">SwcSafetyArbitrator</text>
+<text class="m-s" x="588" y="131" text-anchor="middle">envelope from</text>
+<text class="m-s" x="588" y="146" text-anchor="middle">speed and friction</text>
+<rect class="m-b m-ours" x="734" y="38" width="166" height="60"/>
+<text class="m-t" x="817" y="64.5" text-anchor="middle">SwcSafeStateMgr</text>
+<text class="m-s" x="817" y="81.5" text-anchor="middle">steer return, stop</text>
+<rect class="m-b m-soft" x="734" y="152" width="166" height="60"/>
+<text class="m-t" x="817" y="178.5" text-anchor="middle">Chassis command</text>
+<text class="m-s" x="817" y="195.5" text-anchor="middle">RTE port</text>
+<rect class="m-b m-ours" x="268" y="262" width="146" height="52"/>
+<text class="m-t" x="341" y="284.5" text-anchor="middle">WdgM</text>
+<text class="m-s" x="341" y="301.5" text-anchor="middle">alive, deadline</text>
+<rect class="m-b m-ours" x="430" y="262" width="146" height="52"/>
+<text class="m-t" x="503" y="284.5" text-anchor="middle">DEM</text>
+<text class="m-s" x="503" y="301.5" text-anchor="middle">events, UDS</text>
+<rect class="m-b m-ours" x="592" y="262" width="146" height="52"/>
+<text class="m-t" x="665" y="284.5" text-anchor="middle">CSM</text>
+<text class="m-s" x="665" y="301.5" text-anchor="middle">NXP HSE</text>
+<rect class="m-b m-ours" x="754" y="262" width="146" height="52"/>
+<text class="m-t" x="827" y="284.5" text-anchor="middle">OtaRollback</text>
+<text class="m-s" x="827" y="301.5" text-anchor="middle">trial boot</text>
+<rect class="m-b m-ours" x="268" y="336" width="632" height="52"/>
+<text class="m-t" x="584" y="358.5" text-anchor="middle">Start-up and scheduler</text>
+<text class="m-s" x="584" y="375.5" text-anchor="middle">MPU regions, self-test, stack canary, release counters</text>
+<path class="m-rule" d="M0 432 H920"/>
+<rect class="m-b m-ours" x="1" y="443" width="22" height="13"/>
+<text class="m-c" x="32" y="454">Implemented here</text>
+<path class="m-k m-k--signal" d="M194.128 450 H220.128"/>
+<text class="m-c" x="229.128" y="454">Data and calls</text>
+<path class="m-k m-k--safe" d="M375.24 450 H401.24"/>
+<text class="m-c" x="410.24" y="454">Safety path</text>
+</g>
+</svg>

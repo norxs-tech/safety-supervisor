@@ -3,7 +3,7 @@
  * @file        Platform_Types.h
  * @brief       AUTOSAR R25-11 Platform Type Definitions for NXP S32G (ARM Cortex-M7)
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11, UN R155
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11, UN R155
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -90,7 +90,7 @@ typedef struct
 #define CALIB_ATTR            __attribute__((section(".calib_data")))
 
 /*=====================================================================================
- * ASIL-D Bitwise Redundancy Macro (ISO 26262-6 Table 9)
+ * ASIL D Bitwise Redundancy Macro
  *  Usage: ASIL_D_REDUNDANT_VAR(uint32, myVar)
  *         ASIL_D_CHECK(myVar)  -- returns TRUE if consistent
  *====================================================================================*/

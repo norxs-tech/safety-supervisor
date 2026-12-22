@@ -1,12 +1,12 @@
 /**
  * =====================================================================================
  * @file        IPC_RingBuffer.c
- * @brief       Lock-Free Shared SRAM IPC Ring Buffer — CDD Implementation
+ * @brief       Lock-Free Shared SRAM IPC Ring Buffer: CDD Implementation
  *              Atomic LDREX/STREX based single-producer/single-consumer design.
  *              Cache maintenance: __clean_dcache_by_addr (producer) and
  *              __invalidate_dcache_by_addr (consumer) per ARM CMSIS-Core API.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_CDD
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_CDD
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -20,7 +20,7 @@
 
 #include "IPC_RingBuffer.h"
 #include "E2E.h"
-#include <stdint.h>    /* int32_t — required for host (UNIT_TEST) builds */
+#include <stdint.h>    /* int32_t: required for host (UNIT_TEST) builds */
 
 /*=====================================================================================
  * CMSIS-Core cache maintenance intrinsics (ARM Cortex-M7 with D-Cache)
@@ -38,12 +38,12 @@ extern void SCB_InvalidateDCache_by_Addr(volatile void *addr, int32_t dsize);
 #define IPC_DSB()   __asm volatile ("dsb 0xF" ::: "memory")
 #define IPC_DMB()   __asm volatile ("dmb 0xF" ::: "memory")
 #endif
-/* Compiler barrier — prevent reordering across this point */
+/* Compiler barrier: prevent reordering across this point */
 #define IPC_COMPILER_BARRIER()  __asm volatile ("" ::: "memory")
 
 /*=====================================================================================
  * Shared SRAM Ring Buffer Instances (one per channel)
- * Placed in .shared_sram section — visible to both A53 and M7 cores.
+ * Placed in .shared_sram section, visible to both A53 and M7 cores.
  * MPU on M7 grants read-write to this region; A53 MMU maps same physical address.
  *====================================================================================*/
 #define IPC_START_SEC_VAR_SHARED
@@ -245,7 +245,7 @@ IPC_ReturnType IPC_RingBuffer_Write(
 
         if ((writeIdx - readIdx) >= IPC_RING_BUFFER_SIZE)
         {
-            /* Buffer full — producer must back-pressure */
+            /* Buffer full: producer must back-pressure */
             retVal = IPC_E_FULL;
         }
         else
@@ -278,7 +278,7 @@ IPC_ReturnType IPC_RingBuffer_Write(
             /* Atomic increment WriteIdx using LDREX/STREX (ARM Cortex-M7).
              * Pattern: load-exclusive → verify loaded == expected → store-exclusive.
              * 3 distinct registers required per ARM Architecture Reference Manual:
-             *   %0 = strex result (0=success, 1=fail) — status register
+             *   %0 = strex result (0=success, 1=fail): status register
              *   %1 = address of WriteIdx
              *   %2 = new value to store
              * Note: For single-producer design, the LDREX loaded value is not
@@ -288,7 +288,7 @@ IPC_ReturnType IPC_RingBuffer_Write(
             newWriteIdx = writeIdx + 1U;
             do
             {
-                uint32 tmp_loaded; /* Loaded value — discarded (single producer) */
+                uint32 tmp_loaded; /* Loaded value: discarded (single producer) */
 #ifdef UNIT_TEST_BUILD
                     IPC_Buffers[Channel].WriteIdx = newWriteIdx;
                     cas_result = 0U;
@@ -427,7 +427,7 @@ uint32 IPC_RingBuffer_GetCount(uint8 Channel)
 }
 
 /*=====================================================================================
- * IPC_RingBuffer_ProtectFrame — producer-side E2E Profile 5 protection
+ * IPC_RingBuffer_ProtectFrame: producer-side E2E Profile 5 protection
  *====================================================================================*/
 IPC_ReturnType IPC_RingBuffer_ProtectFrame(
     uint8                 Channel,

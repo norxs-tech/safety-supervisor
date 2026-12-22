@@ -1,11 +1,11 @@
 /**
  * =====================================================================================
  * @file        Dem.h
- * @brief       AUTOSAR R25-11 Diagnostic Event Manager (DEM) — Interface Header
+ * @brief       AUTOSAR R25-11 Diagnostic Event Manager (DEM): Interface Header
  *              Provides DTC (Diagnostic Trouble Code) logging, freeze frame capture,
- *              and UDS-compatible event status management for ASIL-D safety violations.
+ *              and UDS-compatible event status management for ASIL D safety violations.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_DiagnosticEventManager,
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_DiagnosticEventManager,
  *              ISO 14229-1 (UDS), SAE J2012
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
@@ -23,7 +23,7 @@
 #include "Platform_Types.h"
 
 /*=====================================================================================
- * DEM Event Status Byte (ISO 14229-1 §11.2.1 — UDS statusOfDTC)
+ * DEM Event Status Byte (ISO 14229-1, annex D, UDS statusOfDTC)
  *====================================================================================*/
 typedef uint8 Dem_EventStatusType;
 #define DEM_EVENT_STATUS_PASSED        ((Dem_EventStatusType)0x00U)
@@ -32,8 +32,8 @@ typedef uint8 Dem_EventStatusType;
 #define DEM_EVENT_STATUS_PREFAILED     ((Dem_EventStatusType)0x03U)
 
 /*=====================================================================================
- * DEM Event ID Definitions — norxs Safety-Supervisor DTC Catalogue
- * DTC format: 0xCXYZ — C=chassis, X=subsystem, YZ=fault code
+ * DEM Event ID Definitions: norxs Safety-Supervisor DTC Catalogue
+ * DTC format: 0xCXYZ, C=chassis, X=subsystem, YZ=fault code
  *====================================================================================*/
 typedef uint16 Dem_EventIdType;
 
@@ -68,7 +68,7 @@ typedef uint16 Dem_EventIdType;
 #define DEM_EVENT_SBST_FAILURE                ((Dem_EventIdType)0xC602U)
 
 /*=====================================================================================
- * DEM Freeze Frame Data — captured at moment of first failure
+ * DEM Freeze Frame Data: captured at moment of first failure
  *====================================================================================*/
 typedef struct
 {
@@ -122,7 +122,7 @@ extern Std_ReturnType Dem_ReportErrorStatus(
     Dem_EventStatusType EventStatus);
 
 /**
- * @brief  Read the ISO 14229-1 §11.2.1 composite UDS status byte of an event.
+ * @brief  Read the ISO 14229-1, annex D composite UDS status byte of an event.
  *         Supports UDS service $19 (ReadDTCInformation) and host-native unit tests.
  * @param  EventId      [in]  DEM event identifier.
  * @param  UdsStatus    [out] Composite UDS statusOfDTC byte.

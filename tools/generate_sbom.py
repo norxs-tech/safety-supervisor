@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
 # =====================================================================================
-# generate_sbom.py — SPDX 2.3 SBOM generator for the norxs safety-supervisor repo
+# generate_sbom.py: SPDX 2.3 SBOM generator for the norxs safety-supervisor repo
 #
 # Usage:  python3 tools/generate_sbom.py [version]
 # Output: sbom/safety-supervisor-<version>.spdx.json
 #
 # Regenerate the SBOM whenever files are added, removed, or modified, and commit
 # the result. CI job `supply-chain-compliance` verifies that every repository
-# file is catalogued (OpenChain ISO/IEC 5230 §3.3 / §3.4).
+# file is catalogued (OpenChain ISO/IEC 5230, 3.3.1).
 #
 # (c) 2026 norxs Technology LLC. All rights reserved.
 # =====================================================================================

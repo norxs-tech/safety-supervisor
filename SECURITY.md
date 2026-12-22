@@ -1,12 +1,10 @@
-# Security Policy — norxs Technology LLC
+# Security Policy: norxs Technology LLC
 
 norxs Technology LLC operates an Open Source Security Assurance program conformant
 with **OpenChain ISO/IEC 18974:2023** and aligned with the **NIST Cybersecurity
 Framework (CSF) 2.0** and NIST SP 800-216 (Federal Vulnerability Disclosure
 Guidelines). This policy applies to all norxs public repositories, including this
 Autonomous Safety-Supervisor Gateway (SEooC) reference implementation.
-
----
 
 ## Supported Versions
 
@@ -15,17 +13,15 @@ Autonomous Safety-Supervisor Gateway (SEooC) reference implementation.
 | 0.10.x | Yes |
 | < 0.10 | No, please update |
 
----
-
 ## Reporting a Vulnerability
 
-**Please do NOT open a public GitHub issue for security vulnerabilities.**
+Please do not open a public issue for a vulnerability.
 
 | Channel | Address |
 |---------|---------|
-| Email (preferred) | **security@norxs.com** — subject line prefix `[SECURITY]` |
+| Email (preferred) | **security@norxs.com**: subject line prefix `[SECURITY]` |
 | Web form | https://www.norxs.com/ → Contact → topic "Security Vulnerability Reporting" |
-| GitHub | Private vulnerability reporting (Security tab → "Report a vulnerability"), if enabled on this repository |
+| GitHub | *Security* tab → *Report a vulnerability* |
 
 Please include, where possible:
 
@@ -49,28 +45,22 @@ norxs will not pursue legal action against researchers who act in good faith,
 avoid privacy violations and service disruption, and follow this coordinated
 disclosure process.
 
----
-
 ## Scope Notes for This Repository
 
-This repository is a **Safety Element out of Context (SEooC) reference
-implementation**. It is published for evaluation and demonstration; it is **not
-a production firmware release**. Security findings are nonetheless triaged with
-the same process, because the code demonstrates patterns intended for
-safety-critical deployment. The following are of particular interest:
+This repository is a reference implementation, developed as a safety element out of
+context. Reports are handled in the same way as for a product. The following parts are of
+particular interest:
 
-- E2E protection bypass (CRC/counter weaknesses) — `src/m7_rtos/bsw/e2e/`
-- IPC ring buffer memory-safety or TOCTOU issues — `src/m7_rtos/cdd/ipc_ringbuffer/`
-- Crypto service misuse (HSE interface) — `src/m7_rtos/bsw/csm/`
-- OTA rollback logic flaws (UN R156) — `src/m7_rtos/bsw/OtaRollback.c`
-- IDPS filter evasion — `src/qnx_a53/app_idps/`
+- E2E protection bypass (CRC/counter weaknesses): `src/m7_rtos/bsw/e2e/`
+- IPC ring buffer memory-safety or TOCTOU issues: `src/m7_rtos/cdd/ipc_ringbuffer/`
+- Crypto service misuse (HSE interface): `src/m7_rtos/bsw/csm/`
+- OTA rollback logic flaws (UN R156): `src/m7_rtos/bsw/OtaRollback.c`
+- IDPS filter evasion: `src/qnx_a53/app_idps/`
 
 Out of scope: vulnerabilities requiring physical access to a debug port on
 hardware the attacker already controls; findings in third-party toolchains.
 
----
-
-## Security Assurance Measures in This Repository (ISO/IEC 18974 §3.3)
+## Security Assurance Measures in This Repository
 
 - **Known-vulnerability awareness:** the repository has **zero third-party
   runtime dependencies** (see `sbom/`); toolchain components used in CI are

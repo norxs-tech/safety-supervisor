@@ -1,11 +1,11 @@
 /**
  * =====================================================================================
  * @file        SwcVehicleDynamics.c
- * @brief       AUTOSAR R25-11 SWC — Vehicle Dynamics & Sensor Fusion Implementation
+ * @brief       AUTOSAR R25-11 SWC: Vehicle Dynamics & Sensor Fusion Implementation
  *
  *              Algorithm overview:
  *              ─────────────────────────────────────────────────────────────────
- *              1. ASIL-D Wheel Speed Redundancy Check
+ *              1. ASIL D Wheel Speed Redundancy Check
  *                 During straight-line driving (|SteerAngle| < 2°), the left/right
  *                 wheel speed difference must remain below VD_WHEEL_SPEED_DELTA_THRESH.
  *                 Violation → DEM_EVENT_WHEEL_SPEED_DELTA_HIGH.
@@ -22,12 +22,13 @@
  *                 Low-pass filtered: μ_filt = α*μ_raw + (1-α)*μ_prev
  *                 This is the friction the vehicle uses, not the friction the road offers.
  *                 At constant speed on a straight road it falls to the lower clamp and the
- *                 envelope becomes tight. A production system supplies a friction
- *                 estimate of its own (AoU-08).
+ *                 envelope becomes tight. The integrator therefore supplies an estimate
+ *                 of the available friction with VD_SetRoadFriction() (AoU-08). The larger
+ *                 value counts; an estimate older than 100 ms is not used.
  *                 μ < 0.25 → low-confidence warning to Safety Arbitrator
  *              ─────────────────────────────────────────────────────────────────
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -35,7 +36,8 @@
  * @history
  * Version      Date        Author          Modification
  * 0.9.0-RC1    2026-06-01  norxs-lab       V3.0 AUTOSAR R25-11 Refactoring
- * 0.10.0       2026-12-22  norxs-lab       Sensor input port; non-finite sensor values rejected
+ * 0.10.0       2026-12-22  norxs-lab       Sensor input port; non-finite sensor values rejected;
+ *                                          input port for an estimate of the road friction
  * =====================================================================================
  */
 
@@ -43,7 +45,7 @@
 #include "Dem.h"
 #include "WdgM.h"
 
-/* Math library — MISRA C:2023 permissible for embedded targets with libm */
+/* Math library: MISRA C:2023 permissible for embedded targets with libm */
 #include <float.h>
 #include <math.h>
 
@@ -93,6 +95,10 @@ static float32 VD_Raw_SteerAngle_deg;
 static uint8 VD_WheelDeltaFaultCount;
 static uint8 VD_YawPlausFaultCount;
 static uint8 VD_MuLowCount;
+
+/* Friction estimate of the integrator and the number of cycles since its last update */
+static float32 VD_RoadFriction;
+static uint8   VD_RoadFrictionAge;
 
 /* FALSE until VD_SetRawSensors() has delivered a sample with finite values only */
 static boolean VD_RawValid;
@@ -154,7 +160,7 @@ static uint8 VD_IncSat(uint8 count)
 }
 
 /*=====================================================================================
- * Internal: ASIL-D Wheel Speed Redundancy Check
+ * Internal: ASIL D Wheel Speed Redundancy Check
  *  Left axle: average of FL and RL
  *  Right axle: average of FR and RR
  *  During near-straight driving: delta must be within threshold.
@@ -332,13 +338,34 @@ void VD_Init(void)
     VD_Raw_LongAccel_mps2   = 0.0f;
     VD_Raw_SteerAngle_deg   = 0.0f;
 
+    VD_RoadFriction         = 0.0f;
+    VD_RoadFrictionAge      = VD_FRICTION_MAX_AGE_CYCLES;
+
     VD_RawValid                 = FALSE;
     VD_State.SensorRedundancyOk = FALSE;
     VD_Initialized = TRUE;
 }
 
 /*=====================================================================================
- * VD_SetRawSensors — input port for the integrator's sensor driver
+ * VD_SetRoadFriction: input port for the integrator's estimate of the available friction
+ *====================================================================================*/
+Std_ReturnType VD_SetRoadFriction(float32 Mu)
+{
+    Std_ReturnType retVal = E_NOT_OK;
+
+    /* A NaN fails both comparisons */
+    if ((Mu > 0.0f) && (Mu <= 1.0f))
+    {
+        VD_RoadFriction    = Mu;
+        VD_RoadFrictionAge = 0U;
+        retVal             = E_OK;
+    }
+
+    return retVal;
+}
+
+/*=====================================================================================
+ * VD_SetRawSensors: input port for the integrator's sensor driver
  *  A sample with a NaN or an infinite value is not stored: it would pass every range
  *  check and stay in the friction filter for good.
  *====================================================================================*/
@@ -373,7 +400,7 @@ void VD_SetRawSensors(const VD_RawSensorsType * const Raw)
 }
 
 /*=====================================================================================
- * Rte_Runnable_VehicleDynamics_10ms — Main 10ms Cyclic Runnable
+ * Rte_Runnable_VehicleDynamics_10ms: Main 10ms Cyclic Runnable
  *====================================================================================*/
 void Rte_Runnable_VehicleDynamics_10ms(void)
 {
@@ -398,7 +425,7 @@ void Rte_Runnable_VehicleDynamics_10ms(void)
      *------------------------------------------------------------------*/
 
     /*------------------------------------------------------------------
-     * Step 2: Input range validation (ASIL-D defence-in-depth)
+     * Step 2: Input range validation (ASIL D defence-in-depth)
      *------------------------------------------------------------------*/
     VD_Raw_WheelFL_rps    = VD_ClampF32(VD_Raw_WheelFL_rps,  0.0f, 260.0f);
     VD_Raw_WheelFR_rps    = VD_ClampF32(VD_Raw_WheelFR_rps,  0.0f, 260.0f);
@@ -421,12 +448,12 @@ void Rte_Runnable_VehicleDynamics_10ms(void)
         ((speedLeft + speedRight) * 0.5f) * VD_Cal_WheelRadius_m;
 
     /*------------------------------------------------------------------
-     * Step 4: WDGM Checkpoint — Sensor Fusion mid-point
+     * Step 4: WDGM Checkpoint, Sensor Fusion mid-point
      *------------------------------------------------------------------*/
     (void)WdgM_CheckpointReached(WDGM_SE_VEHICLE_DYNAMICS, WDGM_CP_VD_SENSOR_FUSION);
 
     /*------------------------------------------------------------------
-     * Step 5: ASIL-D Wheel Speed Redundancy Check
+     * Step 5: ASIL D Wheel Speed Redundancy Check
      *------------------------------------------------------------------*/
     wheelStatus = VD_CheckWheelSpeedRedundancy();
 
@@ -445,6 +472,14 @@ void Rte_Runnable_VehicleDynamics_10ms(void)
     VD_State.LateralAccel_mps2 = VD_Raw_LateralAccel_mps2;
     VD_State.LongAccel_mps2    = VD_Raw_LongAccel_mps2;
     muEstimate                 = VD_EstimateRoadMu();
+    if (VD_RoadFrictionAge < VD_FRICTION_MAX_AGE_CYCLES)
+    {
+        VD_RoadFrictionAge++;
+        if (VD_RoadFriction > muEstimate)
+        {
+            muEstimate = VD_RoadFriction;
+        }
+    }
     VD_State.RoadMuEstimate    = muEstimate;
 
     /*------------------------------------------------------------------

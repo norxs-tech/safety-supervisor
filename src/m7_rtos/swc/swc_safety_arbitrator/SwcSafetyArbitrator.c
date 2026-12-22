@@ -1,7 +1,7 @@
 /**
  * =====================================================================================
  * @file        SwcSafetyArbitrator.c
- * @brief       AUTOSAR R25-11 SWC — AI Command Plausibility & Safety Envelope Arbitration
+ * @brief       AUTOSAR R25-11 SWC: AI Command Plausibility & Safety Envelope Arbitration
  *
  *              This is the crown jewel of the safety architecture. Every AI driving
  *              command passes through this runnable before reaching chassis actuators.
@@ -28,7 +28,7 @@
  *                   ψ̇_max = Ay_max / VehicleSpeed
  *                 AI requested yaw rate exceeding this → OVERRIDE
  *
- *              4. ASIL-D Bitwise Redundancy Check
+ *              4. ASIL D Bitwise Redundancy Check
  *                 All critical state variables stored as (x, ~x) pairs.
  *                 Before arbitration: ASIL_D_CHECK() called on all safety-critical vars.
  *                 Single-bit upset → immediate safe state entry.
@@ -41,7 +41,7 @@
  *                 • Calls NvM_WriteBlock() to persist DTC to NVRAM
  *              ─────────────────────────────────────────────────────────────────────
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11, UN R155
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11, UN R155
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -49,7 +49,8 @@
  * @history
  * Version      Date        Author          Modification
  * 0.9.0-RC1    2026-06-01  norxs-lab       V3.0 AUTOSAR R25-11 Refactoring
- * 0.10.0       2026-12-22  norxs-lab       Reject non-finite inputs; clamp steering during debounce
+ * 0.10.0       2026-12-22  norxs-lab       Reject non-finite inputs; clamp steering during debounce;
+ *                                          envelope limited by friction only, no fixed angle
  * =====================================================================================
  */
 
@@ -101,16 +102,21 @@ static volatile const float32 SA_Cal_SafeStateDecel_mps2  = 3.5f;
 #define SA_CAL_FALLBACK_SPEED_MPS   (83.0f)
 #define SA_CAL_FALLBACK_MU          (0.05f)
 
+/** @brief Smallest friction that the envelope assumes, the value of black ice. A fixed
+ *         smallest angle would permit more than the tyres can hold at high speed: 2 deg at
+ *         30 m/s need 11 m/s² of lateral acceleration. */
+#define SA_CAL_MIN_MU               (0.10f)
+
 /*=====================================================================================
- * Module State Variables — ASIL-D Bitwise Redundancy Protected
+ * Module State Variables: ASIL D Bitwise Redundancy Protected
  *====================================================================================*/
 #define SAFETY_ARBITRATOR_START_SEC_VAR_INIT_UNSPECIFIED
 #include "MemMap.h"
 
-/* Safe state active flag stored as (x, ~x) pair for ASIL-D bit upset detection */
+/* Safe state active flag stored as (x, ~x) pair for ASIL D bit upset detection */
 static ASIL_D_REDUNDANT_VAR(uint32, SA_SafeStateActive);
 
-/* Override counter — rolling count of AI commands overridden */
+/* Override counter: rolling count of AI commands overridden */
 static uint32 SA_OverrideCount;
 static uint32 SA_OverrideCount_per100ms;
 static uint32 SA_Cycle100msCounter;
@@ -146,6 +152,14 @@ static boolean SA_IsFiniteF32(float32 val)
     return ((val >= -FLT_MAX) && (val <= FLT_MAX)) ? TRUE : FALSE;
 }
 
+/** @brief Lateral acceleration that the envelope permits [m/s²] */
+static float32 SA_MaxLateralAccel_mps2(float32 mu)
+{
+    const float32 muUsed = (mu < SA_CAL_MIN_MU) ? SA_CAL_MIN_MU : mu;
+
+    return muUsed * SA_Cal_Gravity_mps2 * SA_Cal_SafetyMarginFactor;
+}
+
 static float32 SA_ClampF32(float32 val, float32 lo, float32 hi)
 {
     float32 result;
@@ -170,7 +184,7 @@ static float32 SA_ComputeMaxSteerAngle_deg(
     float32 steerMax_deg;
     float32 vSquared;
 
-    ayMax = mu * SA_Cal_Gravity_mps2 * SA_Cal_SafetyMarginFactor;
+    ayMax = SA_MaxLateralAccel_mps2(mu);
 
     if (speed_mps < 1.0f)
     {
@@ -185,12 +199,6 @@ static float32 SA_ComputeMaxSteerAngle_deg(
         /* Convert rad to wheel-angle degrees (simplified 1:1 mapping here,
          * in production: apply steering ratio from calibration) */
         steerMax_deg = steerMax_rad * (180.0f / 3.14159265f);
-
-        /* Never less than 2 degrees (precision floor) */
-        if (steerMax_deg < 2.0f)
-        {
-            steerMax_deg = 2.0f;
-        }
     }
 
     return steerMax_deg;
@@ -204,7 +212,7 @@ static float32 SA_ComputeMaxYawRate_radps(float32 mu, float32 speed_mps)
     float32 ayMax;
     float32 yawRateMax;
 
-    ayMax = mu * SA_Cal_Gravity_mps2 * SA_Cal_SafetyMarginFactor;
+    ayMax = SA_MaxLateralAccel_mps2(mu);
 
     if (speed_mps < SA_Cal_MinSpeedForYawEnv)
     {
@@ -213,7 +221,7 @@ static float32 SA_ComputeMaxYawRate_radps(float32 mu, float32 speed_mps)
     else
     {
         yawRateMax = ayMax / speed_mps;
-        yawRateMax = SA_ClampF32(yawRateMax, 0.1f, SA_Cal_MaxYawRate_radps);
+        yawRateMax = SA_ClampF32(yawRateMax, 0.0f, SA_Cal_MaxYawRate_radps);
     }
 
     return yawRateMax;
@@ -230,7 +238,7 @@ static void SA_EnterSafeState(
     Rte_SafeStateCommandType ssCmd;
     Dem_FreezeFrameType      ff;
 
-    /* Set safe state active — ASIL-D redundant write */
+    /* Set safe state active: ASIL D redundant write */
     ASIL_D_SET(SA_SafeStateActive, 1UL);
 
     /* Compose safe state command */
@@ -266,7 +274,7 @@ static void SA_EnterSafeState(
     SA_OverrideCount++;
     SA_OverrideCount_per100ms++;
 
-    (void)violationType; /* Suppress unused-param warning — used in extended logging */
+    (void)violationType; /* Suppress unused-param warning, used in extended logging */
 }
 
 /*=====================================================================================
@@ -286,7 +294,7 @@ void Rte_Runnable_SafetyArbitrator_Init(void)
 }
 
 /*=====================================================================================
- * Rte_Runnable_SafetyArbitrator_10ms — Core AI Command Arbitration
+ * Rte_Runnable_SafetyArbitrator_10ms: Core AI Command Arbitration
  *====================================================================================*/
 void Rte_Runnable_SafetyArbitrator_10ms(void)
 {
@@ -308,12 +316,12 @@ void Rte_Runnable_SafetyArbitrator_10ms(void)
     (void)WdgM_CheckpointReached(WDGM_SE_SAFETY_ARBITRATOR, WDGM_CP_SA_ENTRY);
 
     /*------------------------------------------------------------------
-     * STEP 1: ASIL-D Bitwise Redundancy Self-Check
+     * STEP 1: ASIL D Bitwise Redundancy Self-Check
      *         Detect single-bit upset in safety state variable.
      *------------------------------------------------------------------*/
     if (ASIL_D_CHECK(SA_SafeStateActive) == FALSE)
     {
-        /* Memory integrity violated — immediately enter safe state */
+        /* Memory integrity violated: immediately enter safe state */
         ASIL_D_SET(SA_SafeStateActive, 1UL);
         (void)Dem_SetEventStatus(DEM_EVENT_SENSOR_REDUNDANCY_FAIL,
                                   DEM_EVENT_STATUS_FAILED);
@@ -388,7 +396,7 @@ void Rte_Runnable_SafetyArbitrator_10ms(void)
     steerMax_deg     = SA_ComputeMaxSteerAngle_deg(
                            dynState.RoadMuEstimate,
                            dynState.VehicleSpeed_mps,
-                           2.85f); /* Wheelbase — in production from calib */
+                           2.85f); /* Wheelbase, in production from calib */
     yawRateMax_radps = SA_ComputeMaxYawRate_radps(
                            dynState.RoadMuEstimate,
                            dynState.VehicleSpeed_mps);
@@ -424,12 +432,13 @@ void Rte_Runnable_SafetyArbitrator_10ms(void)
 
     if ((envelopeViolated == TRUE) || (plausibilityFailed == TRUE))
     {
-        /* AI command REJECTED — engage safe state */
+        /* AI command REJECTED: engage safe state */
         SA_EnterSafeState(&dynState, (uint8)(envelopeViolated ? 1U : 2U));
 
-        /* Output: maintain previous safe command or zero */
+        /* Hold the last permitted angle inside the present envelope. The safe state
+         * manager starts from it and returns the steering to zero. */
         output.CommandedSteerAngle_deg    = SA_ClampF32(
-            SA_Prev_SteerCmd_deg * 0.5f, -steerMax_deg, steerMax_deg);
+            SA_Prev_SteerCmd_deg, -steerMax_deg, steerMax_deg);
         output.CommandedAcceleration_mps2 = 0.0f;
         output.SafeStateActive            = TRUE;
         output.SafetyEnvelopeStatus       = 2U; /* VIOLATED */
@@ -439,7 +448,7 @@ void Rte_Runnable_SafetyArbitrator_10ms(void)
     }
     else if (SA_SafeStateActive != 0UL)
     {
-        /* Safe state previously active — check if cleared */
+        /* Safe state previously active: check if cleared */
         Rte_ModeType_SafetyMode curMode = Rte_Mode_SafetyMode();
 
         if (curMode == RTE_MODE_SAFETY_NORMAL)
@@ -495,7 +504,7 @@ void Rte_Runnable_SafetyArbitrator_10ms(void)
 }
 
 /*=====================================================================================
- * Rte_Runnable_SafetyArbitrator_Diag_100ms — Diagnostic & NvM Flush Runnable
+ * Rte_Runnable_SafetyArbitrator_Diag_100ms: Diagnostic & NvM Flush Runnable
  *====================================================================================*/
 void Rte_Runnable_SafetyArbitrator_Diag_100ms(void)
 {
@@ -515,7 +524,7 @@ void Rte_Runnable_SafetyArbitrator_Diag_100ms(void)
     /* Safe state timeout monitoring */
     if (SA_Cycle100msCounter > 100U)
     {
-        /* Safe state has been active for >10 seconds — log timeout event */
+        /* Safe state has been active for >10 seconds: log timeout event */
         (void)Dem_SetEventStatus(DEM_EVENT_SAFE_STATE_TIMEOUT,
                                   DEM_EVENT_STATUS_FAILED);
     }

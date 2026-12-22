@@ -1,13 +1,13 @@
 /**
  * =====================================================================================
  * @file        Rte_SafetyArbitrator.h
- * @brief       AUTOSAR R25-11 RTE Auto-Generated Interface — Safety Arbitrator SWC
+ * @brief       AUTOSAR R25-11 RTE Auto-Generated Interface: Safety Arbitrator SWC
  *              Defines all Rte_Read / Rte_Write / Rte_IRead / Rte_IWrite macros and
  *              inter-runnable variable (IRV) types for the Safety Arbitrator component.
  *              This file is auto-generated from the ARXML system description and must
- *              not be manually edited in production — modifications tracked via HARA.
+ *              not be manually edited in production, modifications tracked via HARA.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_RTE
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_RTE
  * @author      norxs-lab (RTE Generator v3.0-R25-11)
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -24,7 +24,7 @@
 #include "Platform_Types.h"
 
 /*=====================================================================================
- * Port Data Types — AI Command Frame (from A53 via IPC)
+ * Port Data Types: AI Command Frame (from A53 via IPC)
  *====================================================================================*/
 typedef struct
 {
@@ -36,7 +36,7 @@ typedef struct
 } Rte_AiCommandType;
 
 /*=====================================================================================
- * Port Data Types — Vehicle Dynamics State (from VehicleDynamics SWC)
+ * Port Data Types: Vehicle Dynamics State (from VehicleDynamics SWC)
  *====================================================================================*/
 typedef struct
 {
@@ -54,7 +54,7 @@ typedef struct
 } Rte_VehicleDynamicsStateType;
 
 /*=====================================================================================
- * Port Data Types — Safety Arbitrator Output (to actuators)
+ * Port Data Types: Safety Arbitrator Output (to actuators)
  *====================================================================================*/
 typedef struct
 {
@@ -67,7 +67,7 @@ typedef struct
 } Rte_SafetyArbitratorOutputType;
 
 /*=====================================================================================
- * Port Data Types — Safe State Manager Command (to Safe State SWC)
+ * Port Data Types: Safe State Manager Command (to Safe State SWC)
  *====================================================================================*/
 typedef struct
 {
@@ -77,7 +77,7 @@ typedef struct
 } Rte_SafeStateCommandType;
 
 /*=====================================================================================
- * RTE Read Macros — Safety Arbitrator Runnable Inputs
+ * RTE Read Macros: Safety Arbitrator Runnable Inputs
  * Prototype: Std_ReturnType Rte_Read_<PortName>_<ElementName>(type *data)
  *====================================================================================*/
 
@@ -90,7 +90,7 @@ extern Std_ReturnType Rte_Read_SafetyArbitrator_VehicleDynamics_Data(
     Rte_VehicleDynamicsStateType * const data);
 
 /*=====================================================================================
- * RTE Write Macros — Safety Arbitrator Runnable Outputs
+ * RTE Write Macros: Safety Arbitrator Runnable Outputs
  *====================================================================================*/
 
 /** @brief Write arbitrated chassis command to actuator port */
@@ -102,7 +102,7 @@ extern Std_ReturnType Rte_Write_SafetyArbitrator_SafeStateCmd_Data(
     const Rte_SafeStateCommandType * const data);
 
 /*=====================================================================================
- * RTE Inter-Runnable Variable (IRV) Access — shared within component
+ * RTE Inter-Runnable Variable (IRV) Access: shared within component
  *====================================================================================*/
 
 /** @brief Read current arbitration output IRV (for diagnostics runnable) */
@@ -114,7 +114,7 @@ extern Std_ReturnType Rte_IWrite_SafetyArbitrator_ArbitrationResult(
     const Rte_SafetyArbitratorOutputType * const data);
 
 /*=====================================================================================
- * RTE Mode Switch — used by Safe State Manager to notify all SWCs
+ * RTE Mode Switch, used by Safe State Manager to notify all SWCs
  *====================================================================================*/
 typedef uint8 Rte_ModeType_SafetyMode;
 #define RTE_MODE_SAFETY_NORMAL        ((Rte_ModeType_SafetyMode)0U)
@@ -129,17 +129,17 @@ extern Rte_ModeType_SafetyMode Rte_Mode_SafetyMode(void);
  * RTE Runnable Prototypes (called by OS task scheduler)
  *====================================================================================*/
 
-/** @brief Safety Arbitrator 10ms cyclic runnable — main AI command plausibility check */
+/** @brief Safety Arbitrator 10ms cyclic runnable: main AI command plausibility check */
 extern void Rte_Runnable_SafetyArbitrator_10ms(void);
 
-/** @brief Safety Arbitrator 100ms diagnostic runnable — DEM reporting & NvM flush */
+/** @brief Safety Arbitrator 100ms diagnostic runnable: DEM reporting & NvM flush */
 extern void Rte_Runnable_SafetyArbitrator_Diag_100ms(void);
 
-/** @brief Safety Arbitrator init runnable — called once at ECU init */
+/** @brief Safety Arbitrator init runnable, called once at ECU init */
 extern void Rte_Runnable_SafetyArbitrator_Init(void);
 
 /*=====================================================================================
- * RTE Sender Ports — published by other SWCs / CDD towards Safety Arbitrator
+ * RTE Sender Ports: published by other SWCs / CDD towards Safety Arbitrator
  *====================================================================================*/
 
 /** @brief Vehicle Dynamics SWC publishes fused dynamic state to Safety Arbitrator */

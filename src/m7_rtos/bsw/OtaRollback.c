@@ -91,7 +91,7 @@ static void OTA_HandleTrialBoot(void)
 }
 
 /*=====================================================================================
- * OTA_RollbackStateMachine_Run — once per boot
+ * OTA_RollbackStateMachine_Run: once per boot
  *====================================================================================*/
 void OTA_RollbackStateMachine_Run(void)
 {

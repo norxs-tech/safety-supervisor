@@ -1,7 +1,7 @@
 /**
  * =====================================================================================
  * @file        Mpu_S32G_M7.c
- * @brief       ARMv7-M PMSAv7 MPU configuration — spatial freedom from interference.
+ * @brief       ARMv7-M PMSAv7 MPU configuration: spatial freedom from interference.
  *
  *              Region map (mirrors MEMORY block in tools/s32g_m7_safety.ld):
  *              ─────────────────────────────────────────────────────────────────────
@@ -19,7 +19,7 @@
  *              - PRIVDEFENA = 0: accesses outside the regions above raise
  *                MemManage, which the OS routes to safe state via watchdog expiry
  *                (see startup_s32g_m7.c). This converts wild pointers and code-area
- *                writes into a detected, FTTI-bounded fault (ISO 26262-6 §7.4.9).
+ *                writes into a detected, FTTI-bounded fault (ISO 26262-6, annex D).
  *              - Region 0 is non-writable: control-flow integrity against runtime
  *                code patching.
  *              - Region 3 non-cacheable removes the data-coherency window on the
@@ -30,7 +30,7 @@
  *                add task-switched subregions on top of this static base map.
  *
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11, ARMv7-M PMSAv7 (ARM DDI 0403E)
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11, ARMv7-M PMSAv7 (ARM DDI 0403E)
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -89,17 +89,17 @@ typedef struct
 
 static const Mpu_RegionConfigType Mpu_Regions[6U] =
 {
-    /* 0: ITCM code — execute + read, NO write (runtime code-patch protection)        */
+    /* 0: ITCM code, execute + read, NO write (runtime code-patch protection)        */
     { 0x00000000UL, 18U, RASR_AP_RO | ATTR_NORMAL_WBWA                  },
-    /* 1: DTCM data + stack — RW, never executable                                    */
+    /* 1: DTCM data + stack, RW, never executable                                    */
     { 0x20000000UL, 18U, RASR_AP_RW | RASR_XN | ATTR_NORMAL_WBWA        },
-    /* 2: AIPS SRAM + Standby SRAM (contiguous 256KB) — RW, XN                        */
+    /* 2: AIPS SRAM + Standby SRAM (contiguous 256KB), RW, XN                        */
     { 0x24000000UL, 18U, RASR_AP_RW | RASR_XN | ATTR_NORMAL_WBWA        },
-    /* 3: Shared SRAM (A53↔M7 IPC) — RW, XN, non-cacheable, shareable                 */
+    /* 3: Shared SRAM (A53↔M7 IPC), RW, XN, non-cacheable, shareable                 */
     { 0x24040000UL, 16U, RASR_AP_RW | RASR_XN | ATTR_NORMAL_NONCACHE_SH },
-    /* 4: Calibration flash — read-only data, XN                                      */
+    /* 4: Calibration flash, read-only data, XN                                      */
     { 0x00400000UL, 19U, RASR_AP_RO | RASR_XN | ATTR_NORMAL_WT          },
-    /* 5: Peripheral space — RW, XN, device-ordered                                   */
+    /* 5: Peripheral space, RW, XN, device-ordered                                   */
     { 0x40000000UL, 29U, RASR_AP_RW | RASR_XN | ATTR_DEVICE_SH          },
 };
 

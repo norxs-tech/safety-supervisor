@@ -1,11 +1,11 @@
 /**
  * =====================================================================================
  * @file        WdgM.h
- * @brief       AUTOSAR R25-11 Watchdog Manager (WdgM) — Interface Header
+ * @brief       AUTOSAR R25-11 Watchdog Manager (WdgM): Interface Header
  *              Alive supervision and deadline supervision of the safety runnables.
  *              Interfaces with hardware watchdog (SWT on S32G) and DEM for fault logging.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_WatchdogManager
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_WatchdogManager
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -97,7 +97,7 @@ typedef struct
 extern Std_ReturnType WdgM_Init(void);
 
 /**
- * @brief  Main function — called every 5ms from OS task.
+ * @brief  Main function, called every 5ms from OS task.
  *         Evaluates alive supervision and collects deadline results.
  *         Triggers hardware watchdog refresh on global OK.
  *         Reports to DEM on supervision failure.

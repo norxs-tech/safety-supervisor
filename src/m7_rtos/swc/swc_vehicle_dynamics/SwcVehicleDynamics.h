@@ -1,12 +1,12 @@
 /**
  * =====================================================================================
  * @file        SwcVehicleDynamics.h
- * @brief       AUTOSAR R25-11 SWC — Vehicle Dynamics & Sensor Fusion
- *              ASIL-D sensor redundancy checks, wheel speed delta validation,
+ * @brief       AUTOSAR R25-11 SWC: Vehicle Dynamics & Sensor Fusion
+ *              ASIL D sensor redundancy checks, wheel speed delta validation,
  *              yaw rate plausibility from the left/right wheel speed difference, and
  *              an estimate of the friction utilised by the vehicle.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -14,7 +14,7 @@
  * @history
  * Version      Date        Author          Modification
  * 0.9.0-RC1    2026-06-01  norxs-lab       V3.0 AUTOSAR R25-11 Refactoring
- * 0.10.0       2026-12-22  norxs-lab       Sensor input port; friction utilisation wording
+ * 0.10.0       2026-12-22  norxs-lab       Sensor input port, input port for the road friction
  * =====================================================================================
  */
 
@@ -25,7 +25,7 @@
 #include "Rte_SafetyArbitrator.h"
 
 /*=====================================================================================
- * Vehicle Physical Constants (calibration — XCP accessible via A2L)
+ * Vehicle Physical Constants (calibration, XCP accessible via A2L)
  *====================================================================================*/
 #define VD_WHEEL_RADIUS_M             (0.32f)    /**< Nominal wheel radius [m]          */
 #define VD_WHEELBASE_M                (2.85f)    /**< Axle-to-axle distance [m]         */
@@ -35,6 +35,7 @@
 #define VD_YAW_RATE_PLAUS_THRESH      (0.3f)     /**< Max yaw rate estimation error [rad/s] */
 #define VD_SPEED_LOW_THRESH_MPS       (1.5f)     /**< Below this: skip yaw plausibility */
 #define VD_MU_ESTIMATE_ALPHA          (0.05f)    /**< 1st order filter coeff for μ      */
+#define VD_FRICTION_MAX_AGE_CYCLES    (10U)      /**< A friction estimate counts for 100ms */
 
 /*=====================================================================================
  * Sensor Redundancy Check Status
@@ -73,15 +74,24 @@ typedef struct
 extern void VD_SetRawSensors(const VD_RawSensorsType * const Raw);
 
 /**
+ * @brief  Set the integrator's estimate of the friction that the road offers.
+ *         The larger of this value and the friction in use enters the envelope. The value
+ *         counts for VD_FRICTION_MAX_AGE_CYCLES cycles, then the friction in use counts alone.
+ * @param  Mu  [in]  Friction coefficient, above 0 and up to 1.
+ * @return E_OK, or E_NOT_OK for a value outside this range or a NaN, which is ignored.
+ */
+extern Std_ReturnType VD_SetRoadFriction(float32 Mu);
+
+/**
  * @brief  Initialize Vehicle Dynamics SWC. Resets all state and calibration.
  * @req    AUTOSAR R25-11 SWS_RTE Init Runnable
  */
 extern void VD_Init(void);
 
 /**
- * @brief  10ms cyclic runnable — Sensor Fusion and Dynamics Estimation.
+ * @brief  10ms cyclic runnable: Sensor Fusion and Dynamics Estimation.
  *         1. Uses the sensor values from VD_SetRawSensors
- *         2. Performs ASIL-D left/right delta check
+ *         2. Performs ASIL D left/right delta check
  *         3. Computes kinematic yaw rate from wheel speeds
  *         4. Validates against IMU gyro yaw rate
  *         5. Estimates the utilised friction

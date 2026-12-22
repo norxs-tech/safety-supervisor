@@ -1,13 +1,13 @@
 /**
  * =====================================================================================
  * @file        Csm.c
- * @brief       AUTOSAR R25-11 Crypto Service Manager — HSE MU Implementation
+ * @brief       AUTOSAR R25-11 Crypto Service Manager: HSE MU Implementation
  *              Interfaces with NXP S32G HSE via Message Unit (MU0) registers.
- *              All crypto operations use a synchronous polling model on M7 (ASIL-D
+ *              All crypto operations use a synchronous polling model on M7 (ASIL D
  *              context does not permit blocking OS calls). Timeout guard prevents
  *              infinite polling in case of HSE hang.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_CryptoServiceManager
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_CryptoServiceManager
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -24,7 +24,7 @@
 
 /*=====================================================================================
  * NXP S32G HSE Message Unit (MU0) Register Map
- * Reference: NXP S32G Reference Manual Rev.3 §59 (HSE Subsystem)
+ * Reference: NXP S32G Reference Manual, chapter on the HSE subsystem
  *====================================================================================*/
 #define HSE_MU0_BASE              (0x40210000UL)
 #define HSE_MU_SR_OFFSET          (0x00UL)   /**< Status Register                    */
@@ -41,7 +41,7 @@
 #define HSE_GPR_HSEBOOT_STATUS    (0x00UL)
 #define HSE_BOOT_STATUS_OK        (0xA5A5A5A5UL)
 
-/* HSE Service Descriptor (SRV_DESC) layout — abbreviated */
+/* HSE Service Descriptor (SRV_DESC) layout: abbreviated */
 #define HSE_SRV_ID_MAC_GENERATE   (0x00000201UL)
 #define HSE_SRV_ID_MAC_VERIFY     (0x00000202UL)
 #define HSE_SRV_ID_SYM_ENCRYPT    (0x00000301UL)
@@ -51,7 +51,7 @@
 #define GPR_REG32(offset)         (*((volatile uint32 *)(HSE_GPR_BASE + (offset))))
 
 /*=====================================================================================
- * HSE Service Descriptor (simplified — maps to HSE firmware API structs)
+ * HSE Service Descriptor (simplified, maps to HSE firmware API structs)
  * In production: use NXP HSE Firmware API header (hse_srv_mac.h, etc.)
  *====================================================================================*/
 typedef struct
@@ -68,7 +68,7 @@ typedef struct
 } Csm_HseServiceDescType;
 
 /*=====================================================================================
- * Static service descriptor (M7 DTCM — not DMA buffer, kept aligned)
+ * Static service descriptor (M7 DTCM, not DMA buffer, kept aligned)
  *====================================================================================*/
 #define CSM_START_SEC_VAR_SHARED
 #include "MemMap.h"
@@ -167,7 +167,7 @@ Std_ReturnType Csm_Init(void)
     }
     else
     {
-        /* HSE boot failure — report DEM event */
+        /* HSE boot failure: report DEM event */
         (void)Dem_SetEventStatus(DEM_EVENT_CSM_MAC_VERIFICATION_FAIL,
                                   DEM_EVENT_STATUS_FAILED);
         retVal = E_NOT_OK;
@@ -177,7 +177,7 @@ Std_ReturnType Csm_Init(void)
 }
 
 /*=====================================================================================
- * Csm_MacGenerate — CMAC-AES-128 via HSE
+ * Csm_MacGenerate: CMAC-AES-128 via HSE
  *====================================================================================*/
 Crypto_ResultType Csm_MacGenerate(
     Csm_KeyIdType   KeyId,
@@ -231,7 +231,7 @@ Crypto_ResultType Csm_MacGenerate(
 }
 
 /*=====================================================================================
- * Csm_MacVerify — CMAC-AES-128 verification via HSE
+ * Csm_MacVerify: CMAC-AES-128 verification via HSE
  *====================================================================================*/
 Crypto_ResultType Csm_MacVerify(
     Csm_KeyIdType   KeyId,

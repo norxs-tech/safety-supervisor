@@ -1,7 +1,7 @@
 /**
  * =====================================================================================
  * @file        Rte_SafetyArbitrator_Stubs.c
- * @brief       AUTOSAR R25-11 RTE Stub Implementations — Safety Arbitrator SWC
+ * @brief       AUTOSAR R25-11 RTE Stub Implementations: Safety Arbitrator SWC
  *              Provides concrete implementations of all Rte_Read / Rte_Write /
  *              Rte_Switch / Rte_Mode API functions declared in Rte_SafetyArbitrator.h.
  *
@@ -28,7 +28,7 @@
  *                └──────────────────────┘
  *
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_RTE
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_RTE
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -67,7 +67,7 @@ static volatile Rte_ModeType_SafetyMode       Rte_CurrentSafetyMode;
 #include "MemMap.h"
 
 /*=====================================================================================
- * Rte_Read — AI Command Port
+ * Rte_Read: AI Command Port
  *====================================================================================*/
 #define RTE_START_SEC_CODE
 #include "MemMap.h"
@@ -96,7 +96,7 @@ Std_ReturnType Rte_Read_SafetyArbitrator_AiCommand_Data(
 }
 
 /*=====================================================================================
- * Rte_Read — Vehicle Dynamics State Port
+ * Rte_Read: Vehicle Dynamics State Port
  *====================================================================================*/
 Std_ReturnType Rte_Read_SafetyArbitrator_VehicleDynamics_Data(
     Rte_VehicleDynamicsStateType * const data)
@@ -121,7 +121,7 @@ Std_ReturnType Rte_Read_SafetyArbitrator_VehicleDynamics_Data(
 }
 
 /*=====================================================================================
- * Rte_Write — Chassis Command Port (Safety Arbitrator → Chassis Actuators)
+ * Rte_Write: Chassis Command Port (Safety Arbitrator → Chassis Actuators)
  *====================================================================================*/
 Std_ReturnType Rte_Write_SafetyArbitrator_ChassisCommand_Data(
     const Rte_SafetyArbitratorOutputType * const data)
@@ -146,7 +146,7 @@ Std_ReturnType Rte_Write_SafetyArbitrator_ChassisCommand_Data(
 }
 
 /*=====================================================================================
- * Rte_Write — Safe State Command Port
+ * Rte_Write: Safe State Command Port
  *====================================================================================*/
 Std_ReturnType Rte_Write_SafetyArbitrator_SafeStateCmd_Data(
     const Rte_SafeStateCommandType * const data)
@@ -171,7 +171,7 @@ Std_ReturnType Rte_Write_SafetyArbitrator_SafeStateCmd_Data(
 }
 
 /*=====================================================================================
- * Rte_Write — Vehicle Dynamics → Safety Arbitrator port
+ * Rte_Write: Vehicle Dynamics → Safety Arbitrator port
  *  Called by VehicleDynamics SWC to publish fused state.
  *====================================================================================*/
 Std_ReturnType Rte_Write_SafetyArbitrator_VehicleDynamics_Data(
@@ -199,7 +199,7 @@ Std_ReturnType Rte_Write_SafetyArbitrator_VehicleDynamics_Data(
 }
 
 /*=====================================================================================
- * Rte_IRead — Arbitration Result IRV (inter-runnable read)
+ * Rte_IRead: Arbitration Result IRV (inter-runnable read)
  *====================================================================================*/
 Std_ReturnType Rte_IRead_SafetyArbitrator_ArbitrationResult(
     Rte_SafetyArbitratorOutputType * const data)
@@ -226,7 +226,7 @@ Std_ReturnType Rte_IRead_SafetyArbitrator_ArbitrationResult(
 }
 
 /*=====================================================================================
- * Rte_IWrite — Arbitration Result IRV (inter-runnable write)
+ * Rte_IWrite: Arbitration Result IRV (inter-runnable write)
  *====================================================================================*/
 Std_ReturnType Rte_IWrite_SafetyArbitrator_ArbitrationResult(
     const Rte_SafetyArbitratorOutputType * const data)
@@ -235,7 +235,7 @@ Std_ReturnType Rte_IWrite_SafetyArbitrator_ArbitrationResult(
 }
 
 /*=====================================================================================
- * Rte_Switch_SafetyMode — Mode Switch (global ECU operating mode)
+ * Rte_Switch_SafetyMode: Mode Switch (global ECU operating mode)
  *====================================================================================*/
 Std_ReturnType Rte_Switch_SafetyMode(Rte_ModeType_SafetyMode mode)
 {
@@ -244,7 +244,7 @@ Std_ReturnType Rte_Switch_SafetyMode(Rte_ModeType_SafetyMode mode)
 }
 
 /*=====================================================================================
- * Rte_Mode_SafetyMode — Read Current Mode
+ * Rte_Mode_SafetyMode: Read Current Mode
  *====================================================================================*/
 Rte_ModeType_SafetyMode Rte_Mode_SafetyMode(void)
 {
@@ -252,7 +252,7 @@ Rte_ModeType_SafetyMode Rte_Mode_SafetyMode(void)
 }
 
 /*=====================================================================================
- * Rte_UpdateAiCommandFromIpc — Called by IPC CDD handler to push A53 commands
+ * Rte_UpdateAiCommandFromIpc, Called by IPC CDD handler to push A53 commands
  *  This is not a standard AUTOSAR API but a project-specific glue function that
  *  bridges the IPC_RingBuffer → RTE VFB layer.
  *====================================================================================*/

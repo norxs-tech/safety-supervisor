@@ -1,11 +1,11 @@
 /**
  * =====================================================================================
  * @file        Dem.c
- * @brief       AUTOSAR R25-11 Diagnostic Event Manager (DEM) — Implementation
+ * @brief       AUTOSAR R25-11 Diagnostic Event Manager (DEM): Implementation
  *              Manages DTC confirmation counters, freeze frame storage, and NvM
- *              write-back for ASIL-D fault persistence across ECU power cycles.
+ *              write-back for ASIL D fault persistence across ECU power cycles.
  *
- *              DTC Confirmation Model (ISO 14229-1 §11.2):
+ *              DTC Confirmation Model (ISO 14229-1, annex D):
  *              ─────────────────────────────────────────────────────────────────────
  *              PREFAILED × DEM_FAULT_CONFIRM_THRESHOLD → FAILED (confirmed DTC)
  *              PASSED    × DEM_PASS_CONFIRM_THRESHOLD  → event cleared
@@ -16,7 +16,7 @@
  *              Freeze frame data captured at first FAILED status per DTC.
  *
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_DiagnosticEventManager
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_DiagnosticEventManager
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -39,7 +39,7 @@
 #define DEM_MAX_FREEZE_FRAMES       (8U)  /**< Max concurrent freeze frames stored      */
 
 /*=====================================================================================
- * DEM Event Status Byte (ISO 14229-1 §11.2.1 bit-field mapping)
+ * DEM Event Status Byte (ISO 14229-1, annex D bit-field mapping)
  *====================================================================================*/
 #define DEM_UDS_STATUS_TF           (0x01U) /**< testFailed                             */
 #define DEM_UDS_STATUS_TFTOC        (0x02U) /**< testFailedThisOperationCycle           */
@@ -57,7 +57,7 @@ typedef struct
 {
     Dem_EventIdType     EventId;
     Dem_EventStatusType CurrentStatus;         /**< Raw API status (PASSED/FAILED/etc.) */
-    uint8               UdsStatusByte;         /**< ISO 14229-1 §11.2 composite status  */
+    uint8               UdsStatusByte;         /**< ISO 14229-1, annex D composite status  */
     uint8               FailedCount;           /**< Consecutive FAILED/PREFAILED cycles  */
     uint8               PassedCount;           /**< Consecutive PASSED cycles            */
     boolean             FreezeFrameCaptured;   /**< TRUE if freeze frame already stored  */
@@ -80,7 +80,7 @@ typedef struct
 #define DEM_START_SEC_VAR_INIT_UNSPECIFIED
 #include "MemMap.h"
 
-/* Known event IDs registered in DEM — order matches DEM_MAX_EVENTS */
+/* Known event IDs registered in DEM: order matches DEM_MAX_EVENTS */
 static Dem_EventTableEntry Dem_EventTable[DEM_MAX_EVENTS] =
 {
     { DEM_EVENT_SAFETY_ENVELOPE_VIOLATED,    DEM_EVENT_STATUS_PASSED, 0U, 0U, 0U, FALSE, FALSE },
@@ -190,7 +190,7 @@ Std_ReturnType Dem_SetEventStatus(
 
     if (Dem_Initialized == FALSE)
     {
-        /* Init on first call (lazy init for ASIL-D early boot) */
+        /* Init on first call (lazy init for ASIL D early boot) */
         uint8 i;
         for (i = 0U; i < DEM_MAX_FREEZE_FRAMES; i++)
         {
@@ -219,7 +219,7 @@ Std_ReturnType Dem_SetEventStatus(
                                                 DEM_UDS_STATUS_TFTOC |
                                                 DEM_UDS_STATUS_TFSLC);
 
-                /* Confirm DTC immediately on FAILED (ASIL-D — no debounce for safety) */
+                /* Confirm DTC immediately on FAILED (ASIL D, no debounce for safety) */
                 entry->UdsStatusByte |= DEM_UDS_STATUS_CDTC;
                 entry->UdsStatusByte |= DEM_UDS_STATUS_PDTC;
                 entry->NvmWritePending = TRUE;
@@ -249,7 +249,7 @@ Std_ReturnType Dem_SetEventStatus(
                 entry->PassedCount++;
                 entry->FailedCount  = 0U;
 
-                /* Clear testFailed bit — event healed */
+                /* Clear testFailed bit: event healed */
                 entry->UdsStatusByte &= (uint8)(~DEM_UDS_STATUS_TF);
                 entry->UdsStatusByte &= (uint8)(~DEM_UDS_STATUS_TFTOC);
                 entry->UdsStatusByte &= (uint8)(~DEM_UDS_STATUS_PDTC);
@@ -307,7 +307,7 @@ Std_ReturnType Dem_SetFreezeFrameData(
 
             if (slot != NULL_PTR)
             {
-                /* Byte-by-byte copy (MISRA C:2023 — no memcpy on safety-critical data) */
+                /* Byte-by-byte copy (MISRA C:2023, no memcpy on safety-critical data) */
                 srcBytes = (const uint8 *)FreezeData;
                 dstBytes = (uint8 *)&slot->Data;
                 for (byteIdx = 0U; byteIdx < (uint8)sizeof(Dem_FreezeFrameType); byteIdx++)
@@ -326,7 +326,7 @@ Std_ReturnType Dem_SetFreezeFrameData(
         }
         else if (entry != NULL_PTR)
         {
-            retVal = E_OK; /* Freeze frame already stored — silently OK */
+            retVal = E_OK; /* Freeze frame already stored, silently OK */
         }
         else
         {
@@ -349,7 +349,7 @@ Std_ReturnType Dem_ReportErrorStatus(
 }
 
 /*=====================================================================================
- * Dem_GetEventUdsStatus — ISO 14229-1 §11.2.1 statusOfDTC readout (UDS $19)
+ * Dem_GetEventUdsStatus: ISO 14229-1, annex D statusOfDTC readout (UDS $19)
  *====================================================================================*/
 Std_ReturnType Dem_GetEventUdsStatus(
     Dem_EventIdType   EventId,

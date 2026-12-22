@@ -9,7 +9,7 @@
  *                e2e-p22      Profile 22: AUTOSAR example vectors, counter, every bit flip
  *                e2e-null     Defensive null-pointer rejection (CERT EXP34-C)
  *                ipc          Ring buffer round-trip / corruption / empty / full
- *                asild        ASIL-D bitwise redundancy macros (ISO 26262-6 Table 9)
+ *                asild        ASIL D bitwise redundancy macros
  *                wdgm         Alive supervision OK / starvation FAILED / deadline EXPIRED
  *                dem          Debounce confirmation, UDS status bits, invalid rejection
  *                sbst         RAM March C- self-test (healthy pass + param rejection)
@@ -19,7 +19,7 @@
  *                idps         Byte order, allow-list, MAC, length, rate limit
  *
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  * @license     SPDX-License-Identifier: LicenseRef-norxs-RI-1.0
@@ -85,7 +85,7 @@ void    OTA_Port_WriteNv(uint32 i, uint32 v) { Test_OtaNv[i] = v; }
 void    OTA_Port_SystemReset(void)          { Test_OtaResets++; }
 
 /*=====================================================================================
- * crc-kat — CRC-16-CCITT known-answer test
+ * crc-kat: CRC-16-CCITT known-answer test
  *  Reference vector: CRC-16/CCITT-FALSE("123456789") = 0x29B1
  *  (init 0xFFFF, poly 0x1021, no reflection, no final XOR)
  *====================================================================================*/
@@ -109,7 +109,7 @@ static int test_crc_kat(void)
 }
 
 /*=====================================================================================
- * e2e-p5 — Profile 5
+ * e2e-p5: Profile 5
  *====================================================================================*/
 static int test_e2e_p5(void)
 {
@@ -203,7 +203,7 @@ static int test_e2e_p5(void)
 }
 
 /*=====================================================================================
- * e2e-p22 — Profile 22
+ * e2e-p22: Profile 22
  *====================================================================================*/
 static int test_e2e_p22(void)
 {
@@ -285,7 +285,7 @@ static int test_e2e_p22(void)
 }
 
 /*=====================================================================================
- * e2e-null — defensive null-pointer rejection (regression test for EXP34-C fix)
+ * e2e-null: defensive null-pointer rejection (regression test for EXP34-C fix)
  *====================================================================================*/
 static int test_e2e_null(void)
 {
@@ -323,7 +323,7 @@ static int test_e2e_null(void)
 }
 
 /*=====================================================================================
- * ipc — full round-trip via ProtectFrame, empty / full boundary behaviour
+ * ipc: full round-trip via ProtectFrame, empty / full boundary behaviour
  *====================================================================================*/
 static int test_ipc(void)
 {
@@ -421,7 +421,7 @@ static int test_ipc(void)
 }
 
 /*=====================================================================================
- * asild — ASIL-D bitwise redundancy macros (ISO 26262-6 Table 9)
+ * asild: ASIL D bitwise redundancy macros
  *====================================================================================*/
 static ASIL_D_REDUNDANT_VAR(uint32, AsilTestVar);
 
@@ -441,12 +441,12 @@ static int test_asild(void)
     AsilTestVar_inv ^= 0x00010000UL;
     CHECK(!ASIL_D_CHECK(AsilTestVar), "Single-bit upset (inverse) NOT detected");
 
-    printf("PASS: ASIL-D bitwise redundancy macros\n");
+    printf("PASS: ASIL D bitwise redundancy macros\n");
     return PASS;
 }
 
 /*=====================================================================================
- * wdgm — alive supervision OK, starvation FAILED, deadline EXPIRED
+ * wdgm: alive supervision OK, starvation FAILED, deadline EXPIRED
  *  Entity config (WdgM.c): SA/VD/SSM expect 3 indications per 10ms window,
  *  IPC expects 2 (+1 margin). WdgM_MainFunction advances the tick by 5ms per call.
  *====================================================================================*/
@@ -521,7 +521,7 @@ static int test_wdgm(void)
 }
 
 /*=====================================================================================
- * dem — debounce confirmation, UDS status bits (ISO 14229-1), invalid rejection
+ * dem: debounce confirmation, UDS status bits (ISO 14229-1), invalid rejection
  *====================================================================================*/
 static int test_dem(void)
 {
@@ -565,7 +565,7 @@ static int test_dem(void)
 }
 
 /*=====================================================================================
- * sbst — RAM March C- self-test logic (parameter checks + clean-RAM pass)
+ * sbst: RAM March C- self-test logic (parameter checks + clean-RAM pass)
  *====================================================================================*/
 static int test_sbst(void)
 {
@@ -641,7 +641,7 @@ static void init_chain(float32 speed_mps, float32 ay_mps2)
 }
 
 /*=====================================================================================
- * arbitrator — envelope, debounce clamp, NaN rejection, supervision of the whole chain
+ * arbitrator: envelope, debounce clamp, NaN rejection, supervision of the whole chain
  *====================================================================================*/
 static int test_arbitrator(void)
 {
@@ -725,7 +725,39 @@ static int test_arbitrator(void)
     (void)Dem_GetEventUdsStatus(DEM_EVENT_SAFE_STATE_TIMEOUT, &uds);
     CHECK((uds & 0x01U) != 0U, "Safe state timeout not reported after 10s");
 
-    /* 7. After an external release, plausible commands pass again */
+    /* 7. No smallest angle: at 30 m/s and on ice the permitted angle needs no more
+     *    lateral acceleration than the friction of black ice with its margin */
+    init_chain(30.0f, 0.0f);
+    for (i = 0U; i < 400U; i++) { (void)run_chain(0.0f, 0.0f, 0.0f); }
+    out = run_chain(2.0f, 0.0f, 0.0f);
+    CHECK(out.SafeStateActive == FALSE, "Debounce skipped at high speed");
+    CHECK((tanf(out.CommandedSteerAngle_deg / 57.29578f) * 900.0f / 2.85f) <= (0.1f * 9.81f * 0.70f * 1.001f),
+          "Angle above the friction limit at high speed");
+    CHECK(out.CommandedSteerAngle_deg > 0.1f, "No steering at all");
+    init_chain(30.0f, 0.0f);
+    for (i = 0U; i < 400U; i++) { (void)run_chain(0.0f, 0.0f, 0.0f); }
+    CHECK(run_chain(0.0f, 0.0f, 0.05f).SafeStateActive == TRUE, "Yaw rate above the friction limit");
+
+    /* 8. A rejected command holds the last permitted angle, and the safe state manager
+     *    returns it to zero without a step */
+    init_chain(10.0f, 6.0f);
+    (void)run_chain(3.0f, 0.0f, 0.0f);
+    out = run_chain(3.0f, 0.0f, 1.0f);
+    CHECK(out.CommandedSteerAngle_deg == 3.0f, "Angle not held on rejection");
+    limit = 3.0f;
+    for (i = 0U; i < 60U; i++)
+    {
+        (void)run_chain(3.0f, 0.0f, 1.0f);
+        (void)Rte_IRead_SafetyArbitrator_ArbitrationResult(&out);
+        CHECK(out.CommandedSteerAngle_deg <= limit, "Steering not monotonic in the safe state");
+        CHECK((limit - out.CommandedSteerAngle_deg) < 0.1f, "Step in the steering return");
+        limit = out.CommandedSteerAngle_deg;
+    }
+    CHECK(limit == 0.0f, "Steering not at zero after the return");
+
+    /* 9. After an external release, plausible commands pass again */
+    init_chain(10.0f, 6.0f);
+    CHECK(run_chain(0.0f, 0.0f, 1.0f).SafeStateActive == TRUE, "No safe state");
     (void)Rte_Switch_SafetyMode(RTE_MODE_SAFETY_NORMAL);
     out = run_chain(1.0f, 0.5f, 0.0f);
     CHECK(out.CommandedAcceleration_mps2 == 0.0f, "Acceleration in the release cycle");
@@ -738,7 +770,7 @@ static int test_arbitrator(void)
 }
 
 /*=====================================================================================
- * dynamics — sensor input port, redundancy, yaw plausibility
+ * dynamics: sensor input port, redundancy, yaw plausibility
  *====================================================================================*/
 static int test_dynamics(void)
 {
@@ -799,12 +831,96 @@ static int test_dynamics(void)
         CHECK((st.SensorRedundancyOk == TRUE) == (i < 4U), "Yaw rate plausibility");
     }
 
-    printf("PASS: Vehicle dynamics (sensor port, redundancy, plausibility)\n");
+    /* 6. Friction: an estimate above the friction in use counts for 100 ms, values outside
+     *    the range are refused, and an estimate below the friction in use has no effect */
+    VD_Init();
+    set_sensors(20.0f, 1.962f);
+    for (i = 0U; i < 400U; i++) { Rte_Runnable_VehicleDynamics_10ms(); }
+    CHECK(VD_SetRoadFriction(0.7f) == E_OK, "Friction estimate refused");
+    CHECK(VD_SetRoadFriction(NAN) == E_NOT_OK, "NaN accepted as friction");
+    CHECK(VD_SetRoadFriction(0.0f) == E_NOT_OK, "Zero friction accepted");
+    CHECK(VD_SetRoadFriction(1.01f) == E_NOT_OK, "Friction above 1 accepted");
+    for (i = 0U; i < 12U; i++)
+    {
+        Rte_Runnable_VehicleDynamics_10ms();
+        (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
+        CHECK(fabsf(st.RoadMuEstimate - ((i < 10U) ? 0.7f : 0.2f)) < 0.01f, "Age of the friction estimate");
+    }
+    CHECK(VD_SetRoadFriction(0.1f) == E_OK, "Low friction estimate refused");
+    Rte_Runnable_VehicleDynamics_10ms();
+    (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
+    CHECK(fabsf(st.RoadMuEstimate - 0.2f) < 0.01f, "Estimate below the friction in use");
+
+    printf("PASS: Vehicle dynamics (sensor port, redundancy, plausibility, friction)\n");
     return PASS;
 }
 
 /*=====================================================================================
- * ota — trial boot, commit count, rollback
+ * trace: no test. Writes the values of the figures in docs/img as CSV files; see
+ *        tools/plot_results.py
+ *====================================================================================*/
+static FILE *open_trace(const char *dir, const char *name)
+{
+    char  path[512];
+    FILE *file = NULL;
+
+    if (snprintf(path, sizeof(path), "%s/%s", dir, name) < (int)sizeof(path))
+    {
+        file = fopen(path, "w");
+    }
+    return file;
+}
+
+static int write_traces(const char *dir)
+{
+    static const float32 friction[3] = { 0.8f, 0.4f, 0.1f };
+    Rte_SafetyArbitratorOutputType out;
+    FILE  *file;
+    uint32 i;
+    uint32 k;
+
+    /* 1. Largest steering angle that the arbitrator passes on, over speed and friction */
+    file = open_trace(dir, "envelope.csv");
+    if (file == NULL) { return FAIL; }
+    fprintf(file, "friction,speed_mps,angle_deg\n");
+    for (k = 0U; k < 3U; k++)
+    {
+        for (i = 10U; i <= 80U; i++)
+        {
+            init_chain((float32)i * 0.5f, 0.0f);
+            for (uint32 settle = 0U; settle < 400U; settle++)
+            {
+                (void)VD_SetRoadFriction(friction[k]);
+                (void)run_chain(0.0f, 0.0f, 0.0f);
+            }
+            out = run_chain(100.0f, 0.0f, 0.0f);
+            fprintf(file, "%.1f,%.1f,%.4f\n", (double)friction[k], (double)i * 0.5,
+                    (double)out.CommandedSteerAngle_deg);
+        }
+    }
+    (void)fclose(file);
+
+    /* 2. A steering request that jumps from 2 to 12 deg at 15 m/s, friction 0.8 */
+    file = open_trace(dir, "response.csv");
+    if (file == NULL) { return FAIL; }
+    fprintf(file, "time_ms,requested_deg,passed_on_deg,acceleration_mps2\n");
+    init_chain(15.0f, 0.0f);
+    for (i = 0U; i < 100U; i++)
+    {
+        const float32 request = (i < 20U) ? 2.0f : 12.0f;
+
+        (void)VD_SetRoadFriction(0.8f);
+        (void)run_chain(request, 0.0f, 0.0f);
+        (void)Rte_IRead_SafetyArbitrator_ArbitrationResult(&out);
+        fprintf(file, "%u,%.1f,%.4f,%.4f\n", (unsigned)(i * 10U), (double)request,
+                (double)out.CommandedSteerAngle_deg, (double)out.CommandedAcceleration_mps2);
+    }
+    (void)fclose(file);
+    return PASS;
+}
+
+/*=====================================================================================
+ * ota: trial boot, commit count, rollback
  *====================================================================================*/
 static int test_ota(void)
 {
@@ -853,7 +969,7 @@ static int test_ota(void)
 }
 
 /*=====================================================================================
- * idps — SOME/IP firewall
+ * idps: SOME/IP firewall
  *====================================================================================*/
 static uint32 make_someip(uint8 *pkt, uint16 service, uint32 payload)
 {
@@ -933,7 +1049,8 @@ int main(int argc, char *argv[])
     if (argc < 2)
     {
         printf("Usage: unit_tests --crc-kat|--e2e-p5|--e2e-p22|--e2e-null|"
-               "--ipc|--asild|--wdgm|--dem|--sbst|--arbitrator|--dynamics|--ota|--idps\n");
+               "--ipc|--asild|--wdgm|--dem|--sbst|--arbitrator|--dynamics|--ota|--idps\n"
+               "       unit_tests --trace <directory>\n");
         return FAIL;
     }
     if (strcmp(argv[1], "--crc-kat")  == 0) { return test_crc_kat();  }
@@ -949,6 +1066,8 @@ int main(int argc, char *argv[])
     if (strcmp(argv[1], "--dynamics") == 0) { return test_dynamics(); }
     if (strcmp(argv[1], "--ota")      == 0) { return test_ota();      }
     if (strcmp(argv[1], "--idps")     == 0) { return test_idps();     }
+
+    if ((argc > 2) && (strcmp(argv[1], "--trace") == 0)) { return write_traces(argv[2]); }
 
     printf("Unknown test: %s\n", argv[1]);
     return FAIL;

@@ -1,13 +1,13 @@
 /**
  * =====================================================================================
  * @file        Sbst.h
- * @brief       Startup Built-In Self-Test — public interface.
+ * @brief       Startup Built-In Self-Test: public interface.
  *              Pre-scheduling hardware diagnostics per ISO 26262-5 Table D.1:
  *              RAM March C- (subset) on a dedicated test region, vector table
  *              integrity check, and FPU availability check. Any failure prevents
  *              scheduler start and forces the hardware safe state.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-5 ASIL-D (Table D.1 — RAM test, DC ≈ 90% stuck-at),
+ * @standards   ISO 26262-5 ASIL D (Table D.1, RAM test, DC ≈ 90% stuck-at),
  *              ISO 26262-6, AUTOSAR R25-11
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.

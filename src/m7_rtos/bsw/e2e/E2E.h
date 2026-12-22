@@ -1,14 +1,14 @@
 /**
  * =====================================================================================
  * @file        E2E.h
- * @brief       AUTOSAR R25-11 End-to-End Protection Library — Profile 5 & Profile 22
+ * @brief       AUTOSAR R25-11 End-to-End Protection Library: Profile 5 & Profile 22
  *              Profile 5:  CRC-16 (poly 0x1021), 8-bit counter, 16-bit implicit Data ID.
  *              Profile 22: CRC-8H2F (poly 0x2F), 4-bit counter, Data ID list.
  *              Detects: corruption, loss, repetition, wrong sequence, masquerading.
  *              Layouts and CRC order follow AUTOSAR PRS_E2EProtocol; the example
  *              vectors of that specification are part of the unit tests.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_E2ELibrary, IEC 61508
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_E2ELibrary, IEC 61508
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/

@@ -4,7 +4,7 @@
  * @brief       Time base of the cyclic scheduler (1ms SysTick counter).
  *              Implemented in startup_s32g_m7.c, and by the test suite on the host.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D
+ * @standards   ISO 26262-6 ASIL D
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/

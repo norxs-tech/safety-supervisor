@@ -1,18 +1,14 @@
-# Compliance Statement — norxs Autonomous Safety-Supervisor Gateway (SEooC)
+# Compliance Statement: norxs Autonomous Safety-Supervisor Gateway (SEooC)
 
 Document: ASS-SEooC-COMP-001 · Version 0.10.0 · 2026-12-22
-Owner: norxs Technology LLC — Open Source Program Office (contact@norxs.com)
+Owner: norxs Technology LLC, Open Source Program Office (contact@norxs.com)
 
 This document states how this repository implements the norxs Technology LLC
 compliance program for **OpenChain ISO/IEC 5230:2020** (open source license
 compliance), **OpenChain ISO/IEC 18974:2023** (open source security assurance),
-and the **NIST Cybersecurity Framework (CSF) 2.0**. norxs's company-level
-conformance announcements are published in the norxs newsroom at
-https://www.norxs.com/.
+and the **NIST Cybersecurity Framework (CSF) 2.0**.
 
----
-
-## 1. OpenChain ISO/IEC 5230:2020 — License Compliance
+## 1. OpenChain ISO/IEC 5230:2020: License Compliance
 
 | ISO/IEC 5230 requirement | Implementation in this repository |
 |---|---|
@@ -33,9 +29,7 @@ external code reaching the delivered binary is compiler runtime support
 (libgcc / newlib libm and syscall stubs) linked under their respective GCC/newlib
 linking exceptions, documented in `NOTICE`.
 
----
-
-## 2. OpenChain ISO/IEC 18974:2023 — Security Assurance
+## 2. OpenChain ISO/IEC 18974:2023: Security Assurance
 
 | ISO/IEC 18974 requirement | Implementation in this repository |
 |---|---|
@@ -48,36 +42,29 @@ linking exceptions, documented in `NOTICE`.
 | 4.3.1 Software bill of materials | SPDX 2.3 SBOM; no third-party components at run time |
 | 4.3.2 Security assurance | Dependabot for the workflow actions; the CI logs and reports are kept as artifacts of the run |
 
----
-
 ## 3. NIST Cybersecurity Framework 2.0 Mapping
 
 | CSF 2.0 Function | Category (examples) | Repository implementation |
 |---|---|---|
-| **GOVERN (GV)** | GV.PO policy, GV.RR roles | This compliance statement; `SECURITY.md` ownership; PR template review gates; CODEOWNERS-equivalent maintainer review on `main` |
-| **IDENTIFY (ID)** | ID.AM asset management | SPDX SBOM enumerates every file with checksums; `docs/HARA_ASS_SEooC_001.md` identifies the item, boundary, and assets; TARA-ready interface inventory (IPC, OTA, diagnostic) |
-| **PROTECT (PR)** | PR.DS data security, PR.PS platform security | E2E Profile 5 integrity on all IPC frames; CMAC-AES-128 frame authentication via HSE; OTA bank decision that requires a signature check by the integrator's port, with rollback (UN R156); MPU-isolated memory regions; zero dynamic allocation; stack canaries |
-| **DETECT (DE)** | DE.CM continuous monitoring | A53 firewall (Token Bucket rate limiting, SOME/IP whitelist, MAC verification — UN R155, 7.3.7); WdgM alive and deadline supervision; DEM 18-event DTC catalogue with freeze frames |
-| **RESPOND (RS)** | RS.MA incident management | Safe state entry within FTTI 20ms on detected violation; `SECURITY.md` coordinated disclosure workflow for externally reported issues |
+| **GOVERN (GV)** | GV.PO policy, GV.RR roles | This compliance statement; `SECURITY.md` ownership; PR template review gates; rules for the branch `main` |
+| **IDENTIFY (ID)** | ID.AM asset management | SPDX SBOM enumerates every file with checksums; `docs/HARA_ASS_SEooC_001.md` identifies the item, boundary, and assets; interfaces for IPC, OTA and diagnostics listed as input for a TARA |
+| **PROTECT (PR)** | PR.DS data security, PR.PS platform security | E2E Profile 5 integrity on all IPC frames; CMAC-AES-128 frame authentication via HSE; OTA bank decision that requires a signature check by the integrator's port, with rollback (UN R156); MPU-isolated memory regions; no dynamic allocation; stack canaries |
+| **DETECT (DE)** | DE.CM continuous monitoring | A53 firewall (Token Bucket rate limiting, SOME/IP whitelist, MAC verification, UN R155, 7.3.7); WdgM alive and deadline supervision; DEM 18-event DTC catalogue with freeze frames |
+| **RESPOND (RS)** | RS.MA incident management | Safe state within 20 ms of a violation; `SECURITY.md` coordinated disclosure workflow for externally reported issues |
 | **RECOVER (RC)** | RC.RP recovery planning | Dual-bank OTA rollback to last-known-good firmware on health-gate failure; hardware-watchdog-driven reset to defined safe state |
-
----
 
 ## 4. Verification
 
 The CI pipeline (`.github/workflows/ci.yml`) enforces this statement on every
 push and pull request:
 
-1. `unit-tests` — 13 host-native test cases under ASan/UBSan, JUnit report artifact
-2. `build-m7` — strict `-Werror` ASIL-D cross-compile, ELF/HEX/MAP artifacts
-3. `build-a53` — strict `-Werror` AArch64 compile of the firewall library
-4. `stack-analysis` — fails on any unbounded stack frame (ISO 26262 §7.4.10)
-5. `misra-lint` — cppcheck with documented deviation records only
-6. `compliance-scan` — forbidden-pattern scan (heap, recursion) + Doxygen headers
-7. `supply-chain-compliance` — SPDX SBOM schema/coverage validation, per-file
+1. `unit-tests`: 13 host-native test cases under ASan/UBSan, JUnit report artifact
+2. `build-m7`: strict `-Werror` ASIL D cross-compile, ELF/HEX/MAP artifacts
+3. `build-a53`: strict `-Werror` AArch64 compile of the firewall library
+4. `stack-analysis`: fails on any stack frame of unknown size
+5. `misra-lint`: cppcheck with recorded deviations
+6. `compliance-scan`: forbidden-pattern scan (heap, recursion) + Doxygen headers
+7. `supply-chain-compliance`: SPDX SBOM schema/coverage validation, per-file
    copyright header verification, `SECURITY.md` / `NOTICE` / `LICENSE` presence
-   (ISO/IEC 5230 §3.3–3.4, ISO/IEC 18974 §3.4)
 
----
-
-*(c) 2026 norxs Technology LLC. All rights reserved.*
+(c) 2026 norxs Technology LLC

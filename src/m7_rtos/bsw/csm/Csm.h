@@ -1,12 +1,12 @@
 /**
  * =====================================================================================
  * @file        Csm.h
- * @brief       AUTOSAR R25-11 Crypto Service Manager (CSM) — HSE Interface Header
+ * @brief       AUTOSAR R25-11 Crypto Service Manager (CSM): HSE Interface Header
  *              Provides MAC generation/verification, symmetric encryption, and
  *              key management primitives via NXP S32G Hardware Security Engine (HSE).
  *              All cryptographic operations are offloaded to HSE to avoid M7 CPU load.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_CryptoServiceManager,
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_CryptoServiceManager,
  *              UN R155 Cybersecurity, FIPS 197, NIST SP 800-38B (CMAC)
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.

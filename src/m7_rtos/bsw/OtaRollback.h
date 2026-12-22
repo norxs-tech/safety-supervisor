@@ -1,7 +1,7 @@
 /**
  * =====================================================================================
  * @file        OtaRollback.h
- * @brief       Firmware bank decision with trial boot and rollback — public API.
+ * @brief       Firmware bank decision with trial boot and rollback: public API.
  *
  *              Bank A holds the firmware in use, bank B a new one. A signed bank B is
  *              started on trial and committed after OTA_COMMIT_THRESHOLD boots without a
@@ -65,7 +65,7 @@ extern void OTA_RequestTrialBoot(void);
 extern uint32 OTA_GetCurrentBankStatus(void);
 
 /*=====================================================================================
- * Port — implemented by the integrator for the device (OtaRollback_Port.c)
+ * Port: implemented by the integrator for the device (OtaRollback_Port.c)
  *====================================================================================*/
 typedef uint8 OTA_BankType;
 #define OTA_BANK_A                    ((OTA_BankType)0U)

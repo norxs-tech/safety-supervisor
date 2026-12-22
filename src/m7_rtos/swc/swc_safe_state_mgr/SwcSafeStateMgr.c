@@ -1,11 +1,11 @@
 /**
  * =====================================================================================
  * @file        SwcSafeStateMgr.c
- * @brief       AUTOSAR R25-11 SWC — Safe State Degradation Manager
+ * @brief       AUTOSAR R25-11 SWC: Safe State Degradation Manager
  *
  *              Implements a two-phase controlled vehicle stop upon safe state entry:
  *
- *              Phase 1 — Smooth Steering Return
+ *              Phase 1: Smooth Steering Return
  *              ════════════════════════════════
  *              Uses Jerk-Constrained Interpolation to return the steering wheel to 0°
  *              over at most SSM_STEER_RETURN_MAX_MS milliseconds.
@@ -19,7 +19,7 @@
  *                • Zero velocity at t=1 (no jerk at 0° return)
  *                • Bounded jerk ≤ SA_Cal_JerkLimit_degs3
  *
- *              Phase 2 — Progressive Deceleration
+ *              Phase 2: Progressive Deceleration
  *              ════════════════════════════════════
  *              Applies a linearly increasing deceleration from -2.0 m/s² to the
  *              target decel (up to -8.0 m/s²) using a ramp profile:
@@ -29,7 +29,7 @@
  *              On vehicle speed < SSM_STOP_SPEED_THRESHOLD: apply full braking hold.
  *
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -71,7 +71,7 @@ static volatile const float32 SSM_Cal_HoldBrakeFraction   = 0.8f;
 /** @brief Cycle time [ms] (must match OS task period) */
 static volatile const float32 SSM_Cal_CycleTime_ms        = 10.0f;
 
-/** @brief Max jerk limit for steer return [deg/s²] — not enforced numerically here,
+/** @brief Max jerk limit for steer return [deg/s²], not enforced numerically here,
  *         smooth-step profile inherently limits jerk. Stored for A2L documentation. */
 static volatile const float32 SSM_Cal_MaxJerk_degs2       = 200.0f;
 
@@ -186,7 +186,7 @@ void Rte_Runnable_SafeStateMgr_Init(void)
 }
 
 /*=====================================================================================
- * Rte_Runnable_SafeStateMgr_10ms — Main 10ms Cyclic Runnable
+ * Rte_Runnable_SafeStateMgr_10ms: Main 10ms Cyclic Runnable
  *====================================================================================*/
 void Rte_Runnable_SafeStateMgr_10ms(void)
 {
@@ -226,7 +226,7 @@ void Rte_Runnable_SafeStateMgr_10ms(void)
     switch (SSM_CurrentState)
     {
         /*--------------------------------------------------------------
-         * IDLE: Normal operation — monitor for safe state trigger
+         * IDLE: Normal operation, monitor for safe state trigger
          *--------------------------------------------------------------*/
         case SSM_STATE_IDLE:
         {
@@ -295,7 +295,7 @@ void Rte_Runnable_SafeStateMgr_10ms(void)
         }
 
         /*--------------------------------------------------------------
-         * HOLD_STOP: Vehicle has stopped — maintain brake hold
+         * HOLD_STOP: Vehicle has stopped, maintain brake hold
          *--------------------------------------------------------------*/
         case SSM_STATE_HOLD_STOP:
         {
@@ -323,7 +323,7 @@ void Rte_Runnable_SafeStateMgr_10ms(void)
         }
 
         /*--------------------------------------------------------------
-         * CLEARED: Safe state has been lifted — reset to IDLE
+         * CLEARED: Safe state has been lifted, reset to IDLE
          *--------------------------------------------------------------*/
         case SSM_STATE_CLEARED:
         {
@@ -347,7 +347,7 @@ void Rte_Runnable_SafeStateMgr_10ms(void)
 }
 
 /*=====================================================================================
- * Helper used by Safe State Manager (also used by Safety Arbitrator — declared locally)
+ * Helper used by Safe State Manager (also used by Safety Arbitrator, declared locally)
  *====================================================================================*/
 static float32 SA_ClampF32(float32 val, float32 lo, float32 hi)
 {

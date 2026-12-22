@@ -1,7 +1,7 @@
 /**
  * =====================================================================================
  * @file        app_idps.h
- * @brief       SOME/IP firewall for the application cores — public API.
+ * @brief       SOME/IP firewall for the application cores: public API.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
  * @standards   UN R155, ISO/SAE 21434
  * @author      norxs-lab

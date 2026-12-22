@@ -1,13 +1,13 @@
 /**
  * =====================================================================================
  * @file        IPC_RingBuffer.h
- * @brief       Lock-Free Shared SRAM IPC Ring Buffer — Complex Device Driver (CDD)
+ * @brief       Lock-Free Shared SRAM IPC Ring Buffer: Complex Device Driver (CDD)
  *              Provides deterministic, mutex-free cross-core communication between
  *              the QNX/A53 network processor and the AUTOSAR/M7 safety core.
  *              Uses atomic operations and CMSIS memory barriers to guarantee
  *              cache coherency across ARM Cortex-A53 (64-bit) and M7 (32-bit) domains.
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_CDD
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_CDD
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -53,7 +53,7 @@ typedef struct
 } __attribute__((aligned(32))) IPC_FrameType;
 
 /*=====================================================================================
- * IPC Ring Buffer Control Block (Shared SRAM — cache-line isolated)
+ * IPC Ring Buffer Control Block (Shared SRAM, cache-line isolated)
  *====================================================================================*/
 typedef struct
 {
@@ -102,7 +102,7 @@ extern IPC_ReturnType IPC_RingBuffer_Init(uint8 Channel);
  * @param  Channel  [in]  Channel index.
  * @param  Frame    [in]  Pointer to frame to be written.
  * @return IPC_OK on success, IPC_E_FULL if no slot available, IPC_E_PARAM if invalid.
- * @note   MISRA C:2023 Rule 11.4 — Pointer cast to volatile is intentional for SRAM.
+ * @note   MISRA C:2023 Rule 11.4: Pointer cast to volatile is intentional for SRAM.
  */
 extern IPC_ReturnType IPC_RingBuffer_Write(
     uint8               Channel,

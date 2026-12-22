@@ -2,7 +2,7 @@
 # (c) 2026 norxs Technology LLC. All rights reserved.
 
 # =====================================================================================
-# CMakeLists.txt — Autonomous Safety-Supervisor Gateway (SEooC)
+# CMakeLists.txt: Autonomous Safety-Supervisor Gateway (SEooC)
 # Top-level build system for NXP S32G dual-core targets:
 #   - m7_safety_supervisor   : ARM Cortex-M7 AUTOSAR R25-11 Classic Platform target
 #   - a53_idps        : ARM Cortex-A53 QNX 7.x POSIX application target
@@ -22,7 +22,7 @@
 #   cmake --build build/a53
 #
 # @project     Autonomous Safety-Supervisor Gateway (SEooC)
-# @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11
+# @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11
 # @author      norxs-lab
 # @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
 # =====================================================================================
@@ -31,7 +31,7 @@ cmake_minimum_required(VERSION 3.26 FATAL_ERROR)
 
 project(AutonomousSafetySupervisor
     VERSION 0.10.0
-    DESCRIPTION "norxs SEooC Safety-Supervisor Gateway — AUTOSAR R25-11 ASIL-D"
+    DESCRIPTION "norxs SEooC Safety-Supervisor Gateway: AUTOSAR R25-11 ASIL D"
     LANGUAGES C
 )
 
@@ -48,9 +48,9 @@ set(COMMON_C_FLAGS
     -Wundef
     -Wcast-qual
     -Wconversion
-    -Werror             # Treat all warnings as errors (ASIL-D requirement)
+    -Werror             # Treat all warnings as errors (ASIL D requirement)
     -fno-common         # Prevent common symbol merging (spatial isolation)
-    -fstack-usage       # Emit .su files for stack analysis (ISO 26262 §7.4.10)
+    -fstack-usage       # Emit .su files for the check of the stack frames
     -ffunction-sections # Enable dead code elimination
     -fdata-sections
 )
@@ -75,7 +75,7 @@ if(NORXS_TARGET STREQUAL "M7" OR NOT DEFINED NORXS_TARGET)
         # CDD
         src/m7_rtos/cdd/ipc_ringbuffer/IPC_RingBuffer.c
 
-        # OS — startup, MPU, self-test, cyclic scheduler
+        # OS: startup, MPU, self-test, cyclic scheduler
         src/m7_rtos/os/startup_s32g_m7.c
         src/m7_rtos/os/Mpu_S32G_M7.c
         src/m7_rtos/os/Sbst.c
@@ -112,13 +112,13 @@ if(NORXS_TARGET STREQUAL "M7" OR NOT DEFINED NORXS_TARGET)
         -mthumb
         -mfpu=fpv5-d16
         -mfloat-abi=hard
-        # ASIL-D hardening
+        # ASIL D hardening
         -fno-exceptions
         -fno-unwind-tables
         -fno-asynchronous-unwind-tables
         -ffreestanding
         -fno-builtin
-        # Stack protection (ISO 26262 §7.4.10)
+        # Stack protection
         -fstack-protector-strong
         # Optimization: balanced speed/size for real-time
         -O2
@@ -148,7 +148,7 @@ if(NORXS_TARGET STREQUAL "M7" OR NOT DEFINED NORXS_TARGET)
         -Wl,--no-warn-rwx-segments
     )
 
-    # libm for sqrtf / atanf — must follow object files in link order
+    # libm for sqrtf / atanf, must follow object files in link order
     target_link_libraries(m7_safety_supervisor PRIVATE m)
 
     # Generate HEX and BIN outputs for flash programming
@@ -283,5 +283,13 @@ if(NORXS_TARGET STREQUAL "TEST")
     add_test(NAME vehicle_dynamics_test    COMMAND unit_tests --dynamics)
     add_test(NAME ota_rollback_test        COMMAND unit_tests --ota)
     add_test(NAME idps_firewall_test       COMMAND unit_tests --idps)
+
+    # The figures of the README have to agree with the output of the components.
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME readme_figures
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/plot_results.py
+                    --run $<TARGET_FILE:unit_tests>)
+    endif()
 
 endif()

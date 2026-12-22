@@ -4,23 +4,23 @@
  * @brief       NXP S32G Cortex-M7 startup code and bare-metal cyclic OS scheduler.
  *
  *              Provides:
- *                1. ARMv7-M vector table (.isr_vector — placed at ITCM 0x00000000)
+ *                1. ARMv7-M vector table (.isr_vector, placed at ITCM 0x00000000)
  *                2. Reset_Handler: .data copy, .bss + MPU-isolated SWC BSS zeroing
  *                3. SysTick-driven 1ms OS tick
  *                4. Static cyclic scheduler (rate-monotonic, non-preemptive):
- *                     5ms   — WdgM_MainFunction (hardware SWT service)
- *                     10ms  — VehicleDynamics → SafetyArbitrator → SafeStateMgr
+ *                     5ms: WdgM_MainFunction (hardware SWT service)
+ *                     10ms: VehicleDynamics → SafetyArbitrator → SafeStateMgr
  *                             + IPC RX/TX handling (supervised entity IPC_HANDLER)
- *                     100ms — SafetyArbitrator diagnostics + OTA rollback FSM
+ *                     100ms: SafetyArbitrator diagnostics + OTA rollback FSM
  *
- *              Scheduling rationale (ISO 26262-6 §7.4.6 — FTTI 20ms):
+ *              Scheduling rationale (FTTI 20ms):
  *              The 10ms safety chain executes run-to-completion at the highest
  *              priority (no preemption exists). Worst-case fault reaction =
  *              one 10ms cycle (detection) + one 10ms cycle (safe state entry)
  *              = 20ms ≤ FTTI. AoU-1 in docs/HARA_ASS_SEooC_001.md.
  *
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  *              Contact: contact@norxs.com | https://www.norxs.com/
@@ -72,7 +72,7 @@ extern uint32 __ssm_bss_end[];
 #define SYST_CSR_ENABLE_TICKINT_CORECLK   (0x00000007UL)
 
 /*=====================================================================================
- * ARMv7-M Coprocessor Access Control (FPU enable) — ARM DDI 0403E §B3.2.20
+ * ARMv7-M Coprocessor Access Control (FPU enable): ARM DDI 0403E §B3.2.20
  *====================================================================================*/
 #define SCB_CPACR   (*((volatile uint32 *)0xE000ED88UL))
 #define SCB_CPACR_CP10_CP11_FULL          (0x00F00000UL)
@@ -131,7 +131,7 @@ void __stack_chk_fail(void)
 }
 
 /*=====================================================================================
- * Vector Table — ARMv7-M core exceptions (device IRQs default to Default_Handler)
+ * Vector Table: ARMv7-M core exceptions (device IRQs default to Default_Handler)
  *====================================================================================*/
 typedef union
 {
@@ -161,7 +161,7 @@ static const VectorEntryType Os_VectorTable[16U] =
 };
 
 /*=====================================================================================
- * Reset_Handler — C runtime initialization, then jump to main()
+ * Reset_Handler: C runtime initialization, then jump to main()
  *====================================================================================*/
 void Reset_Handler(void)
 {
@@ -188,7 +188,7 @@ void Reset_Handler(void)
     /* cppcheck-suppress comparePointers */
     Os_ZeroWord(__bss_start, (uint32)(__bss_end - __bss_start));
 
-    /* 3. Zero MPU-isolated SWC BSS sections (NOLOAD — startup responsibility) */
+    /* 3. Zero MPU-isolated SWC BSS sections (NOLOAD, startup responsibility) */
     /* cppcheck-suppress comparePointers */
     Os_ZeroWord(__sa_bss_start,  (uint32)(__sa_bss_end  - __sa_bss_start));
     /* cppcheck-suppress comparePointers */
@@ -201,7 +201,7 @@ void Reset_Handler(void)
 
     (void)main();
 
-    /* main() never returns; trap defensively (ISO 26262-6 §7.4.13) */
+    /* main() never returns; trap defensively */
     for (;;)
     {
         __asm volatile ("wfi");
@@ -209,7 +209,7 @@ void Reset_Handler(void)
 }
 
 /*=====================================================================================
- * Exception Handlers — all faults force safe state via watchdog expiry
+ * Exception Handlers: all faults force safe state via watchdog expiry
  *  Rationale: on an unrecoverable core fault, the safest action is to STOP
  *  servicing the SWT so the external hardware path drives actuators to safe state.
  *====================================================================================*/
@@ -223,7 +223,7 @@ void PendSV_Handler(void)     { /* No context switching in run-to-completion mod
 void Default_Handler(void)    { WdgM_PerformReset(); for (;;) { __asm volatile ("wfi"); } }
 
 /*=====================================================================================
- * SysTick_Handler — 1ms OS tick
+ * SysTick_Handler: 1ms OS tick
  *====================================================================================*/
 void SysTick_Handler(void)
 {
@@ -231,7 +231,7 @@ void SysTick_Handler(void)
 }
 
 /*=====================================================================================
- * Os_GetTickMs — time base for deadline supervision (Os_Tick.h)
+ * Os_GetTickMs: time base for deadline supervision (Os_Tick.h)
  *====================================================================================*/
 uint32 Os_GetTickMs(void)
 {
@@ -239,16 +239,16 @@ uint32 Os_GetTickMs(void)
 }
 
 /*=====================================================================================
- * main — runtime init + static cyclic scheduler
+ * main: runtime init + static cyclic scheduler
  *====================================================================================*/
 int main(void)
 {
     /* Per-task release counters: a task runs when (now - nextRelease) >= 0
      * (wrap-safe signed comparison). Unlike a `tick % period` scheme, no
-     * activation is silently lost if the loop is delayed past a tick boundary —
+     * activation is silently lost if the loop is delayed past a tick boundary,
      * a missed release is detected as an overrun and reported to DEM, and the
      * release point advances by whole periods so the schedule re-synchronizes
-     * instead of bursting (ISO 26262-6 §7.4.6 temporal monitoring). */
+     * instead of bursting. */
     uint32 next5ms;
     uint32 next10ms;
     uint32 next100ms;
@@ -289,7 +289,7 @@ int main(void)
 }
 
 /*=====================================================================================
- * Os_AdvanceRelease — advance a task's next-release point past `now`
+ * Os_AdvanceRelease: advance a task's next-release point past `now`
  *  Returns the next release tick. If more than one period elapsed, the missed
  *  activation(s) are reported as DEM_EVENT_OS_TASK_OVERRUN (debounced).
  *====================================================================================*/
@@ -314,7 +314,7 @@ static uint32 Os_AdvanceRelease(uint32 nextRelease, uint32 periodMs, uint32 now)
 }
 
 /*=====================================================================================
- * Os_InitRuntime — one-shot BSW + SWC initialization sequence
+ * Os_InitRuntime: one-shot BSW + SWC initialization sequence
  *====================================================================================*/
 static void Os_InitRuntime(void)
 {
@@ -322,11 +322,11 @@ static void Os_InitRuntime(void)
      *    image could fail in: after a watchdog reset the previous bank is selected. */
     OTA_RollbackStateMachine_Run();
 
-    /* 1. Spatial FFI: program and enable the MPU (ISO 26262-6 §7.4.9) */
+    /* 1. Spatial FFI: program and enable the MPU (ISO 26262-6, annex D) */
     (void)Mpu_Init();
 
     /* 2. Startup self-test: RAM march, vector table, FPU. A failed self-test
-     *    means the hardware cannot be trusted to host the safety function —
+     *    means the hardware cannot be trusted to host the safety function,
      *    do not start the scheduler; let the SWT expire into the hardware
      *    safe state (ISO 26262-5 Table D.1 diagnostics at power-up). */
     if (Sbst_Run() != SBST_OK)
@@ -350,14 +350,14 @@ static void Os_InitRuntime(void)
     VD_Init();
     Rte_Runnable_SafeStateMgr_Init();
 
-    /* 5. Start 1ms SysTick last — scheduling begins only after full init */
+    /* 5. Start 1ms SysTick last: scheduling begins only after full init */
     SYST_RVR = (uint32)((OS_CORE_CLOCK_HZ / OS_TICK_HZ) - 1UL);
     SYST_CVR = 0U;
     SYST_CSR = SYST_CSR_ENABLE_TICKINT_CORECLK;
 }
 
 /*=====================================================================================
- * Os_Task10ms — safety chain, run-to-completion, fixed execution order
+ * Os_Task10ms: safety chain, run-to-completion, fixed execution order
  *====================================================================================*/
 static void Os_Task10ms(void)
 {
@@ -368,7 +368,7 @@ static void Os_Task10ms(void)
 }
 
 /*=====================================================================================
- * Os_Task100ms — diagnostics
+ * Os_Task100ms: diagnostics
  *====================================================================================*/
 static void Os_Task100ms(void)
 {
@@ -376,7 +376,7 @@ static void Os_Task100ms(void)
 }
 
 /*=====================================================================================
- * Os_IpcHandler10ms — supervised entity WDGM_SE_IPC_HANDLER
+ * Os_IpcHandler10ms: supervised entity WDGM_SE_IPC_HANDLER
  *  Drains the A53→M7 channel; only E2E-validated AI command frames reach the RTE.
  *====================================================================================*/
 static void Os_IpcHandler10ms(void)
@@ -420,7 +420,7 @@ static void Os_IpcHandler10ms(void)
         }
         else
         {
-            break;  /* IPC_E_EMPTY — nothing more in this cycle */
+            break;  /* IPC_E_EMPTY: nothing more in this cycle */
         }
 
         budget--;
@@ -478,7 +478,7 @@ void SCB_InvalidateDCache_by_Addr(volatile void *addr, int32_t dsize)
 }
 
 /*=====================================================================================
- * Word-wise copy / zero helpers (no libc dependency — -ffreestanding)
+ * Word-wise copy / zero helpers (no libc dependency, -ffreestanding)
  *====================================================================================*/
 static void Os_CopyWord(uint32 * const dst, const uint32 * const src, uint32 words)
 {

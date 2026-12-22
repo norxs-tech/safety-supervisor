@@ -1,8 +1,8 @@
 /**
  * @file        MemMap.h
- * @brief       AUTOSAR R25-11 Memory Mapping Pragmas — Spatial Isolation for ASIL-D
+ * @brief       AUTOSAR R25-11 Memory Mapping Pragmas: Spatial Isolation for ASIL D
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
- * @standards   ISO 26262-6 ASIL-D, AUTOSAR R25-11 SWS_MemMap
+ * @standards   ISO 26262-6 ASIL D, AUTOSAR R25-11 SWS_MemMap
  * @author      norxs-lab
  * @copyright   (c) 2026 norxs Technology LLC. All rights reserved.
  * @license     SPDX-License-Identifier: LicenseRef-norxs-RI-1.0

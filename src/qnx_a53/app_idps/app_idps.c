@@ -1,7 +1,7 @@
 /**
  * =====================================================================================
  * @file        app_idps.c
- * @brief       IDPS Firewall — QNX/A53 Intrusion Detection & Prevention System
+ * @brief       IDPS Firewall: QNX/A53 Intrusion Detection & Prevention System
  *              UN R155 compliant network threat mitigation for SDV gateway.
  *
  *              Architecture:
@@ -75,7 +75,7 @@
 #define IDPS_DEM_EVENT_THRESHOLD    (5U)    /**< Drops before reporting security event */
 
 /*=====================================================================================
- * SOME/IP Whitelisted Service IDs (allow-list per UN R155 §7.3.4)
+ * SOME/IP Whitelisted Service IDs (allow-list per UN R155, 7.3.4)
  *====================================================================================*/
 static const uint16_t IDPS_AllowedServiceIDs[] = {
     0x1234U, /**< Vehicle Dynamics Service                                              */
@@ -252,7 +252,7 @@ static bool IDPS_VerifyMac(
 }
 
 /*=====================================================================================
- * IDPS_ProcessPacket — Main packet processing entry point
+ * IDPS_ProcessPacket: Main packet processing entry point
  *  Called for each incoming Ethernet frame from the SOME/IP stack.
  *  Returns true if packet should be forwarded, false if dropped.
  *====================================================================================*/
@@ -285,7 +285,7 @@ bool IDPS_ProcessPacket(
     /* Step 1: Service ID whitelist check (DPI) */
     if (!IDPS_IsServiceAllowed(service_id))
     {
-        return false; /* Unknown service — drop silently */
+        return false; /* Unknown service, drop silently */
     }
 
     /* Step 2: Protocol version check */
@@ -310,7 +310,7 @@ bool IDPS_ProcessPacket(
         }
         else
         {
-            /* Rate limit exceeded — drop packet */
+            /* Rate limit exceeded, drop packet */
             bucket->drop_count++;
 
             if (bucket->drop_count == IDPS_DEM_EVENT_THRESHOLD)
@@ -345,7 +345,7 @@ bool IDPS_ProcessPacket(
 
         if (!IDPS_VerifyMac(payload, payload_len))
         {
-            forward = false; /* MAC failed — attacker signature mismatch */
+            forward = false; /* MAC failed: attacker signature mismatch */
         }
     }
 
@@ -353,7 +353,7 @@ bool IDPS_ProcessPacket(
 }
 
 /*=====================================================================================
- * IDPS_Init — Initialize IDPS module
+ * IDPS_Init: Initialize IDPS module
  *====================================================================================*/
 int IDPS_Init(void)
 {
@@ -377,7 +377,7 @@ int IDPS_Init(void)
 }
 
 /*=====================================================================================
- * IDPS_GetStats — Query per-source statistics (for UDS diagnostics)
+ * IDPS_GetStats: Query per-source statistics (for UDS diagnostics)
  *====================================================================================*/
 void IDPS_GetStats(uint32_t * const total_pass, uint32_t * const total_drop)
 {
