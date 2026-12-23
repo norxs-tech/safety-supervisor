@@ -64,7 +64,8 @@ runs and compares them with the figures, on every push in CI as well.
 | Check | Result |
 |---|---|
 | Unit tests on the host (ASan and UBSan) | **13 of 13 groups passed** |
-| Line / function coverage of the tested modules | **96.5 % / 98.9 %** (gcovr), limit in CI 90 % of the lines |
+| Line / function coverage of the tested modules | **99.0 % / 100 %** (gcovr), limit in CI 90 % of the lines |
+| MC/DC of the tested modules | **87 of 87** conditions in decisions with several conditions; of the decisions with one condition, 149 of 166 have been true and false. The [coverage record](docs/COVERAGE_DEVIATIONS.md) gives the reason for the others |
 | E2E Profile 5 and Profile 22 | example vectors of AUTOSAR PRS_E2EProtocol, every single-bit error of a frame |
 | cppcheck (`--enable=all`), CodeQL | 0 findings; deviations are recorded in `tools/cppcheck_suppressions.txt` |
 | Cortex-M7 image | compiled with `-Werror` and linked in CI |
@@ -160,9 +161,9 @@ The full list is in section 7 of the [hazard analysis](docs/HARA_ASS_SEooC_001.m
   companion repository has a slot layout of its own; an integration selects one of them.
 - The MAC of an AI command protects its payload, not its freshness. Protection against replay
   on the network needs a freshness value, for example with AUTOSAR SecOC.
-- MC/DC has not been measured. A check with cppcheck is not a statement of MISRA compliance; a
-  programme needs a qualified checker and a full record of deviations. There is no safety case
-  and no certification for this code.
+- Coverage and MC/DC are measured on the host with tools that are not qualified. A check with
+  cppcheck is not a statement of MISRA compliance; a programme needs a qualified checker and a
+  full record of deviations. There is no safety case and no certification for this code.
 
 ## Build and test
 
@@ -187,7 +188,8 @@ cmake -B build/a53 -G Ninja -DNORXS_TARGET=A53 -DCMAKE_SYSTEM_NAME=QNX \
 cmake --build build/a53
 ```
 
-CI also runs cppcheck, the check of the stack frames, a scan for forbidden constructs and the
+CI also measures MC/DC (`python3 tools/check_mcdc.py`, needs GCC 14) and runs cppcheck, the check
+of the stack frames, a scan for forbidden constructs and the
 comparison of the bill of materials with the source tree.
 
 ## Documentation
@@ -196,6 +198,7 @@ comparison of the bill of materials with the source tree.
 |---|---|
 | [Hazard analysis](docs/HARA_ASS_SEooC_001.md) | ISO 26262-3, safety goals, assumptions of use |
 | [Safety requirements](docs/SRS_TRACEABILITY.md) | Requirement, implementation, test and CI job |
+| [Coverage record](docs/COVERAGE_DEVIATIONS.md) | MC/DC, open decisions and their reasons |
 | [Compliance](docs/COMPLIANCE.md) | ISO/IEC 5230, ISO/IEC 18974, NIST CSF 2.0 |
 | [Changelog](CHANGELOG.md) | Changes of every version |
 

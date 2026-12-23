@@ -3,6 +3,20 @@
 All notable changes are listed here. The versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Tests for the 38 conditions that did not have MC/DC, and for 33 decisions with one condition,
+  among them the reaction to a flipped bit in the safe-state flag, limits for steering to the other
+  side, invalid sensors in the safety chain, and a full table of the firewall.
+- `tools/check_mcdc.py` and the CI job `mcdc`: MC/DC with GCC 14, open decisions in
+  `docs/COVERAGE_DEVIATIONS.md`.
+
+### Changed
+
+- The firewall test sets its own time and no longer depends on the clock of the host.
+
 ## [0.10.1] - 2026-12-22
 
 - License: compiling and running the software for evaluation is permitted.

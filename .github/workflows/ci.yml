@@ -77,6 +77,24 @@ jobs:
           path: coverage.xml
 
   # ============================================================================
+  # Job 1b: MC/DC of the modules with unit tests
+  # ============================================================================
+  mcdc:
+    name: MC/DC (GCC 14)
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y cmake ninja-build gcc-14
+
+      - name: Every condition decides an outcome alone, or is listed with its reason
+        run: python3 tools/check_mcdc.py
+
+  # ============================================================================
   # Job 2: M7 Cross-Compile (ARM Cortex-M7, -Werror)
   # ============================================================================
   build-m7:

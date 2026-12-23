@@ -265,6 +265,13 @@ if(NORXS_TARGET STREQUAL "TEST")
         target_link_options(unit_tests PRIVATE --coverage)
     endif()
 
+    # Without the sanitizers: their checks would be counted as decisions of the program
+    option(NORXS_MCDC "Instrument unit tests for MC/DC, needs GCC 14" OFF)
+    if(NORXS_MCDC)
+        target_compile_options(unit_tests PRIVATE --coverage -fcondition-coverage -fno-sanitize=all)
+        target_link_options(unit_tests PRIVATE --coverage)
+    endif()
+
     target_link_options(unit_tests PRIVATE
         -fsanitize=address,undefined
     )

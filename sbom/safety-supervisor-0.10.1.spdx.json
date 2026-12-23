@@ -3,9 +3,9 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "norxs-safety-supervisor-0.10.1",
-  "documentNamespace": "https://www.norxs.com/spdx/safety-supervisor-0.10.1-17ccfb5f-60fc-4cd7-acad-d801cf938ed6",
+  "documentNamespace": "https://www.norxs.com/spdx/safety-supervisor-0.10.1-adf0bd06-446f-475e-a834-99e0160fdff8",
   "creationInfo": {
-    "created": "2026-12-22T14:23:39Z",
+    "created": "2026-12-23T19:25:31Z",
     "creators": [
       "Organization: norxs Technology LLC",
       "Tool: norxs-sbom-generator-1.0"
@@ -86,7 +86,9 @@
         "SPDXRef-File-052",
         "SPDXRef-File-053",
         "SPDXRef-File-054",
-        "SPDXRef-File-055"
+        "SPDXRef-File-055",
+        "SPDXRef-File-056",
+        "SPDXRef-File-057"
       ],
       "externalRefs": [
         {
@@ -180,11 +182,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "c5c2e98617826909f1c5512a5167d7c8785e3943"
+          "checksumValue": "1b80f2cc4253b9c04911c06294e57e0630c4ba1d"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "aa176b4077626ea3c638ec362d76c18b6fed23b95fcb50eb5e67056986bcbd95"
+          "checksumValue": "b38ce23c482d666bf3401c1ffe5d96ce3d2a186bba72533484323e9908d120eb"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -256,11 +258,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "baf05d838d8aaec1f9c118861760e14d7d70e07d"
+          "checksumValue": "8522bcc8b5b7da76d8f544da91060851c64013a1"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "89c2f4be385ed2d216201db9ac151412bfd845c3df4f70460e3a446babe39c27"
+          "checksumValue": "0676c4bafc526d9e63968c33ef085ab610a7d6475b8fe9991ba366b5670f66de"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -275,11 +277,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "0404946401aef9d53dbded49f3c0a67ed5311a03"
+          "checksumValue": "2247a7e98428a0e17cb2fe38bad02d0e2ea7a64e"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "0daff6b71e8ade0b4050595132679dca73f300f2d73214c24107dd0b46804730"
+          "checksumValue": "a9b2b07eca36c6ca74ba720977964fff45506d607af24ede6428f1282d15f195"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -351,11 +353,11 @@
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "8ff36153c9d54341ee9dda59eb1c7d1357542b05"
+          "checksumValue": "97793bb27103c2e29bf20db22930d1292e7d533e"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "ca9a41dd7575471a6a56474c61a56681e3d5e2d8c7900e6600bc363bab3ab09c"
+          "checksumValue": "83a4fa465b97137c29f0d55003d5a5ffc8569eb0745fc8a49d6fca5afe8c5d44"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -403,8 +405,27 @@
       "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
     },
     {
-      "fileName": "./docs/HARA_ASS_SEooC_001.md",
+      "fileName": "./docs/COVERAGE_DEVIATIONS.md",
       "SPDXID": "SPDXRef-File-016",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "30016696a7838cf125d1285fa5e68527b23b6358"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "4f69969882f6d1c71ea1535fd60213d121f1999b91affcd08f1bd8be3f1038f8"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./docs/HARA_ASS_SEooC_001.md",
+      "SPDXID": "SPDXRef-File-017",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -423,15 +444,15 @@
     },
     {
       "fileName": "./docs/SRS_TRACEABILITY.md",
-      "SPDXID": "SPDXRef-File-017",
+      "SPDXID": "SPDXRef-File-018",
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "7b383444a250c6f5a67a97e7237879d78513617b"
+          "checksumValue": "e0ad2456bdeb234dd6de5ffbedd96e2b26dd57d2"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "77e74f75d458a40f206440d55166c12d2ed86f37d25aed9350973a626c952504"
+          "checksumValue": "3b59de9c76e3a00f66a0f373a73fa880aded6d18f7a0c1bb33d98a32f97e2ca6"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -442,7 +463,7 @@
     },
     {
       "fileName": "./docs/img/envelope.svg",
-      "SPDXID": "SPDXRef-File-018",
+      "SPDXID": "SPDXRef-File-019",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -461,7 +482,7 @@
     },
     {
       "fileName": "./docs/img/response.svg",
-      "SPDXID": "SPDXRef-File-019",
+      "SPDXID": "SPDXRef-File-020",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -480,7 +501,7 @@
     },
     {
       "fileName": "./docs/img/structure.svg",
-      "SPDXID": "SPDXRef-File-020",
+      "SPDXID": "SPDXRef-File-021",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -499,7 +520,7 @@
     },
     {
       "fileName": "./include/types/Platform_Types.h",
-      "SPDXID": "SPDXRef-File-021",
+      "SPDXID": "SPDXRef-File-022",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -518,7 +539,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/OtaRollback.c",
-      "SPDXID": "SPDXRef-File-022",
+      "SPDXID": "SPDXRef-File-023",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -537,7 +558,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/OtaRollback.h",
-      "SPDXID": "SPDXRef-File-023",
+      "SPDXID": "SPDXRef-File-024",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -556,7 +577,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/OtaRollback_Port.c",
-      "SPDXID": "SPDXRef-File-024",
+      "SPDXID": "SPDXRef-File-025",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -575,7 +596,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/csm/Csm.c",
-      "SPDXID": "SPDXRef-File-025",
+      "SPDXID": "SPDXRef-File-026",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -594,7 +615,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/csm/Csm.h",
-      "SPDXID": "SPDXRef-File-026",
+      "SPDXID": "SPDXRef-File-027",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -613,7 +634,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/dem/Dem.c",
-      "SPDXID": "SPDXRef-File-027",
+      "SPDXID": "SPDXRef-File-028",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -632,7 +653,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/dem/Dem.h",
-      "SPDXID": "SPDXRef-File-028",
+      "SPDXID": "SPDXRef-File-029",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -651,7 +672,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/e2e/E2E.c",
-      "SPDXID": "SPDXRef-File-029",
+      "SPDXID": "SPDXRef-File-030",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -670,7 +691,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/e2e/E2E.h",
-      "SPDXID": "SPDXRef-File-030",
+      "SPDXID": "SPDXRef-File-031",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -689,7 +710,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/memmap/MemMap.h",
-      "SPDXID": "SPDXRef-File-031",
+      "SPDXID": "SPDXRef-File-032",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -708,7 +729,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/wdgm/WdgM.c",
-      "SPDXID": "SPDXRef-File-032",
+      "SPDXID": "SPDXRef-File-033",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -727,7 +748,7 @@
     },
     {
       "fileName": "./src/m7_rtos/bsw/wdgm/WdgM.h",
-      "SPDXID": "SPDXRef-File-033",
+      "SPDXID": "SPDXRef-File-034",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -746,7 +767,7 @@
     },
     {
       "fileName": "./src/m7_rtos/cdd/ipc_ringbuffer/IPC_RingBuffer.c",
-      "SPDXID": "SPDXRef-File-034",
+      "SPDXID": "SPDXRef-File-035",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -765,7 +786,7 @@
     },
     {
       "fileName": "./src/m7_rtos/cdd/ipc_ringbuffer/IPC_RingBuffer.h",
-      "SPDXID": "SPDXRef-File-035",
+      "SPDXID": "SPDXRef-File-036",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -784,7 +805,7 @@
     },
     {
       "fileName": "./src/m7_rtos/os/Mpu_S32G_M7.c",
-      "SPDXID": "SPDXRef-File-036",
+      "SPDXID": "SPDXRef-File-037",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -803,7 +824,7 @@
     },
     {
       "fileName": "./src/m7_rtos/os/Mpu_S32G_M7.h",
-      "SPDXID": "SPDXRef-File-037",
+      "SPDXID": "SPDXRef-File-038",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -822,7 +843,7 @@
     },
     {
       "fileName": "./src/m7_rtos/os/Os_Tick.h",
-      "SPDXID": "SPDXRef-File-038",
+      "SPDXID": "SPDXRef-File-039",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -841,7 +862,7 @@
     },
     {
       "fileName": "./src/m7_rtos/os/Sbst.c",
-      "SPDXID": "SPDXRef-File-039",
+      "SPDXID": "SPDXRef-File-040",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -860,7 +881,7 @@
     },
     {
       "fileName": "./src/m7_rtos/os/Sbst.h",
-      "SPDXID": "SPDXRef-File-040",
+      "SPDXID": "SPDXRef-File-041",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -879,7 +900,7 @@
     },
     {
       "fileName": "./src/m7_rtos/os/startup_s32g_m7.c",
-      "SPDXID": "SPDXRef-File-041",
+      "SPDXID": "SPDXRef-File-042",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -898,7 +919,7 @@
     },
     {
       "fileName": "./src/m7_rtos/rte/Rte_SafetyArbitrator.h",
-      "SPDXID": "SPDXRef-File-042",
+      "SPDXID": "SPDXRef-File-043",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -917,7 +938,7 @@
     },
     {
       "fileName": "./src/m7_rtos/rte/Rte_SafetyArbitrator_Stubs.c",
-      "SPDXID": "SPDXRef-File-043",
+      "SPDXID": "SPDXRef-File-044",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -936,7 +957,7 @@
     },
     {
       "fileName": "./src/m7_rtos/swc/swc_safe_state_mgr/SwcSafeStateMgr.c",
-      "SPDXID": "SPDXRef-File-044",
+      "SPDXID": "SPDXRef-File-045",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -955,7 +976,7 @@
     },
     {
       "fileName": "./src/m7_rtos/swc/swc_safe_state_mgr/SwcSafeStateMgr.h",
-      "SPDXID": "SPDXRef-File-045",
+      "SPDXID": "SPDXRef-File-046",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -974,7 +995,7 @@
     },
     {
       "fileName": "./src/m7_rtos/swc/swc_safety_arbitrator/SwcSafetyArbitrator.c",
-      "SPDXID": "SPDXRef-File-046",
+      "SPDXID": "SPDXRef-File-047",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -993,7 +1014,7 @@
     },
     {
       "fileName": "./src/m7_rtos/swc/swc_vehicle_dynamics/SwcVehicleDynamics.c",
-      "SPDXID": "SPDXRef-File-047",
+      "SPDXID": "SPDXRef-File-048",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -1012,7 +1033,7 @@
     },
     {
       "fileName": "./src/m7_rtos/swc/swc_vehicle_dynamics/SwcVehicleDynamics.h",
-      "SPDXID": "SPDXRef-File-048",
+      "SPDXID": "SPDXRef-File-049",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -1031,7 +1052,7 @@
     },
     {
       "fileName": "./src/qnx_a53/app_idps/app_idps.c",
-      "SPDXID": "SPDXRef-File-049",
+      "SPDXID": "SPDXRef-File-050",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -1050,7 +1071,7 @@
     },
     {
       "fileName": "./src/qnx_a53/app_idps/app_idps.h",
-      "SPDXID": "SPDXRef-File-050",
+      "SPDXID": "SPDXRef-File-051",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -1069,15 +1090,34 @@
     },
     {
       "fileName": "./tests/test_main.c",
-      "SPDXID": "SPDXRef-File-051",
+      "SPDXID": "SPDXRef-File-052",
       "checksums": [
         {
           "algorithm": "SHA1",
-          "checksumValue": "f654a667140e42c3b33e1dbfe21afe8af4e67e51"
+          "checksumValue": "55feb1f9c12b793f26b263feb20a71797f67e768"
         },
         {
           "algorithm": "SHA256",
-          "checksumValue": "183996088fa1fc52b289c91dc710af0bd8f733a4ff2d42da52029ea3e6da57e3"
+          "checksumValue": "1b4e2c8b34dd02436519ed5b40cb2d38a161cc1c8b757441a8dc3970ca84b5d8"
+        }
+      ],
+      "licenseConcluded": "LicenseRef-norxs-RI-1.0",
+      "licenseInfoInFiles": [
+        "LicenseRef-norxs-RI-1.0"
+      ],
+      "copyrightText": "Copyright (c) 2026 norxs Technology LLC. All rights reserved."
+    },
+    {
+      "fileName": "./tools/check_mcdc.py",
+      "SPDXID": "SPDXRef-File-053",
+      "checksums": [
+        {
+          "algorithm": "SHA1",
+          "checksumValue": "3382e668753173e211110cbc8cb21e0ff147f1e4"
+        },
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "0e4688e77b1e912c0e7c7fd9f94820d2a0f44fcdd3b21cad781a422b6a2fd69b"
         }
       ],
       "licenseConcluded": "LicenseRef-norxs-RI-1.0",
@@ -1088,7 +1128,7 @@
     },
     {
       "fileName": "./tools/cppcheck_suppressions.txt",
-      "SPDXID": "SPDXRef-File-052",
+      "SPDXID": "SPDXRef-File-054",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -1107,7 +1147,7 @@
     },
     {
       "fileName": "./tools/generate_sbom.py",
-      "SPDXID": "SPDXRef-File-053",
+      "SPDXID": "SPDXRef-File-055",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -1126,7 +1166,7 @@
     },
     {
       "fileName": "./tools/plot_results.py",
-      "SPDXID": "SPDXRef-File-054",
+      "SPDXID": "SPDXRef-File-056",
       "checksums": [
         {
           "algorithm": "SHA1",
@@ -1145,7 +1185,7 @@
     },
     {
       "fileName": "./tools/s32g_m7_safety.ld",
-      "SPDXID": "SPDXRef-File-055",
+      "SPDXID": "SPDXRef-File-057",
       "checksums": [
         {
           "algorithm": "SHA1",

@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <time.h>
 #include "Platform_Types.h"
 #include "E2E.h"
 #include "IPC_RingBuffer.h"
@@ -65,8 +66,18 @@ static boolean           Test_OtaSigned;
 static boolean           Test_OtaWatchdog;
 static OTA_BankType      Test_OtaBank;
 static uint32            Test_OtaResets;
+static uint64_t          Test_TimeNs = 1000000000ULL;
 
 uint32 Os_GetTickMs(void) { return Test_TickMs; }
+
+/* Clock of the firewall. The test sets it, so the rate limit does not depend on the host. */
+int clock_gettime(clockid_t ClockId, struct timespec *Time)
+{
+    (void)ClockId;
+    Time->tv_sec  = (time_t)(Test_TimeNs / 1000000000ULL);
+    Time->tv_nsec = (long)(Test_TimeNs % 1000000000ULL);
+    return 0;
+}
 
 Crypto_ResultType Csm_MacVerify(Csm_KeyIdType KeyId, const uint8 * const DataPtr,
                                 uint32 DataLength, const uint8 * const MacPtr,
@@ -113,6 +124,7 @@ static int test_crc_kat(void)
  *====================================================================================*/
 static int test_e2e_p5(void)
 {
+    static uint8 longest[E2E_P5_MAX_DATA_BYTES + 1U];
     /* Example vectors of AUTOSAR PRS_E2EProtocol, Profile 5: Data ID 0x1234, counter 0,
      * user data zero */
     static const uint8 vecShort[8]   = { 0x1CU, 0xCAU, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U, 0x00U };
@@ -197,6 +209,26 @@ static int test_e2e_p5(void)
     CHECK(E2E_P5Protect(&other, &tx, buf, 16U) == E_NOT_OK, "P5Protect: offset not on a byte");
     CHECK(E2E_P5ProtectInit(NULL_PTR) == E_NOT_OK, "P5ProtectInit accepted NULL");
     CHECK(E2E_P5CheckInit(NULL_PTR) == E_NOT_OK, "P5CheckInit accepted NULL");
+
+    /* 8. Each limit alone: a length in bits that ends inside a byte, and a frame that is one
+     *    byte too long while its layout fits */
+    other = cfg;
+    other.Offset = 0U;
+    other.DataLength = 129U;
+    CHECK(E2E_P5Protect(&other, &tx, buf, 16U) == E_NOT_OK, "P5Protect: length not on a byte");
+    CHECK(E2E_P5Check(&other, &rx, buf, 16U, &status) == E_NOT_OK, "P5Check: length not on a byte");
+    CHECK(status == E2E_P_STATUS_ERROR, "P5Check: status for a length not on a byte");
+    other.DataLength = (uint16)((E2E_P5_MAX_DATA_BYTES + 1U) * 8U);
+    CHECK(E2E_P5Protect(&other, &tx, longest, E2E_P5_MAX_DATA_BYTES + 1U) == E_NOT_OK,
+          "P5Protect: frame above the longest data");
+    CHECK(E2E_P5Check(&other, &rx, longest, E2E_P5_MAX_DATA_BYTES + 1U, &status) == E_NOT_OK,
+          "P5Check: frame above the longest data");
+    other.DataLength = (uint16)(E2E_P5_MAX_DATA_BYTES * 8U);
+    CHECK(E2E_P5ProtectInit(&tx) == E_OK, "P5ProtectInit");
+    CHECK(E2E_P5CheckInit(&rx) == E_OK, "P5CheckInit");
+    CHECK(E2E_P5Protect(&other, &tx, longest, E2E_P5_MAX_DATA_BYTES) == E_OK, "P5Protect: longest frame");
+    CHECK(E2E_P5Check(&other, &rx, longest, E2E_P5_MAX_DATA_BYTES, &status) == E_OK, "P5Check: longest frame");
+    CHECK(status == E2E_P_STATUS_OK, "P5 longest frame not OK");
 
     printf("PASS: E2E Profile 5 (AUTOSAR vectors, bit errors, counter, bounds)\n");
     return PASS;
@@ -295,11 +327,15 @@ static int test_e2e_null(void)
     E2E_P5CheckStateType  rx5;
     E2E_P22CheckStateType rx22;
     E2E_PCheckStatusType  status = E2E_P_STATUS_ERROR;
+    E2E_P5ProtectStateType  tx5;
+    E2E_P22ProtectStateType tx22;
 
     (void)memset(&cfg5,  0, sizeof(cfg5));
     (void)memset(&cfg22, 0, sizeof(cfg22));
     (void)memset(&rx5,   0, sizeof(rx5));
     (void)memset(&rx22,  0, sizeof(rx22));
+    (void)memset(&tx5,   0, sizeof(tx5));
+    (void)memset(&tx22,  0, sizeof(tx22));
     cfg5.DataLength = 64U;
     cfg22.DataLength = 64U;
 
@@ -317,6 +353,27 @@ static int test_e2e_null(void)
     CHECK(E2E_P22Check(&cfg22, &rx22, NULL_PTR, 8U, &status) == E_NOT_OK,
           "P22Check accepted NULL Data");
     CHECK(status == E2E_P_STATUS_ERROR, "P22Check Status not ERROR on NULL Data");
+
+    /* Each remaining pointer alone, so that every one of them is shown to be checked */
+    status = E2E_P_STATUS_OK;
+    CHECK(E2E_P5Check(&cfg5, NULL_PTR, buf, 8U, &status) == E_NOT_OK, "P5Check accepted NULL State");
+    CHECK(status == E2E_P_STATUS_ERROR, "P5Check Status not ERROR on NULL State");
+    status = E2E_P_STATUS_OK;
+    CHECK(E2E_P5Check(&cfg5, &rx5, NULL_PTR, 8U, &status) == E_NOT_OK, "P5Check accepted NULL Data");
+    CHECK(status == E2E_P_STATUS_ERROR, "P5Check Status not ERROR on NULL Data");
+    status = E2E_P_STATUS_OK;
+    CHECK(E2E_P22Check(NULL_PTR, &rx22, buf, 8U, &status) == E_NOT_OK, "P22Check accepted NULL Config");
+    CHECK(status == E2E_P_STATUS_ERROR, "P22Check Status not ERROR on NULL Config");
+    status = E2E_P_STATUS_OK;
+    CHECK(E2E_P22Check(&cfg22, NULL_PTR, buf, 8U, &status) == E_NOT_OK, "P22Check accepted NULL State");
+    CHECK(status == E2E_P_STATUS_ERROR, "P22Check Status not ERROR on NULL State");
+    CHECK(E2E_P5Protect(NULL_PTR, &tx5, buf, 8U) == E_NOT_OK, "P5Protect accepted NULL Config");
+    CHECK(E2E_P5Protect(&cfg5, NULL_PTR, buf, 8U) == E_NOT_OK, "P5Protect accepted NULL State");
+    CHECK(E2E_P5Protect(&cfg5, &tx5, NULL_PTR, 8U) == E_NOT_OK, "P5Protect accepted NULL Data");
+    CHECK(E2E_P22Protect(&cfg22, NULL_PTR, buf, 8U) == E_NOT_OK, "P22Protect accepted NULL State");
+    CHECK(E2E_P22Protect(&cfg22, &tx22, NULL_PTR, 8U) == E_NOT_OK, "P22Protect accepted NULL Data");
+    CHECK(E2E_P5Protect(&cfg5, &tx5, buf, 8U) == E_OK, "P5Protect refused valid arguments");
+    CHECK(E2E_P22Protect(&cfg22, &tx22, buf, 8U) == E_OK, "P22Protect refused valid arguments");
 
     printf("PASS: E2E defensive null-pointer rejection\n");
     return PASS;
@@ -415,6 +472,19 @@ static int test_ipc(void)
     CHECK(IPC_RingBuffer_Init(99U) == IPC_E_PARAM, "Init accepted bad channel");
     CHECK(IPC_RingBuffer_Write(0U, NULL_PTR) == IPC_E_PARAM,
           "Write accepted NULL frame");
+    CHECK(IPC_RingBuffer_Write(IPC_NUM_CHANNELS, &frame) == IPC_E_PARAM,
+          "Write accepted bad channel");
+    CHECK(IPC_RingBuffer_Read(IPC_NUM_CHANNELS, &out) == IPC_E_PARAM,
+          "Read accepted bad channel");
+    CHECK(IPC_RingBuffer_Read(IPC_CHANNEL_M7_TO_A53, NULL_PTR) == IPC_E_PARAM,
+          "Read accepted NULL frame");
+    CHECK(IPC_RingBuffer_GetCount(IPC_CHANNEL_M7_TO_A53) == IPC_RING_BUFFER_SIZE,
+          "Refused read has consumed a frame");
+    CHECK(IPC_RingBuffer_GetCount(IPC_NUM_CHANNELS) == 0U, "GetCount of a bad channel");
+    CHECK(IPC_RingBuffer_ProtectFrame(IPC_NUM_CHANNELS, &frame) == IPC_E_PARAM,
+          "ProtectFrame accepted bad channel");
+    CHECK(IPC_RingBuffer_ProtectFrame(IPC_CHANNEL_M7_TO_A53, NULL_PTR) == IPC_E_PARAM,
+          "ProtectFrame accepted NULL frame");
 
     printf("PASS: IPC RingBuffer (round-trip, corruption, replay, empty, full, params)\n");
     return PASS;
@@ -471,6 +541,18 @@ static int test_wdgm(void)
     WdgM_LocalStatusType  l = WDGM_LOCAL_STATUS_FAILED;
     int window;
 
+    /* 0. Before the initialisation nothing is supervised: two calls would be one window without
+     *    an indication. No status is written through a NULL pointer or for an unknown entity */
+    WdgM_MainFunction();
+    WdgM_MainFunction();
+    CHECK(WdgM_GetLocalStatus(WDGM_SE_IPC_HANDLER, &l) == E_OK, "GetLocalStatus");
+    CHECK(l == WDGM_LOCAL_STATUS_OK, "Supervision before the initialisation");
+    l = WDGM_LOCAL_STATUS_FAILED;
+    CHECK(WdgM_GetGlobalStatus(NULL_PTR) == E_NOT_OK, "GetGlobalStatus accepted NULL");
+    CHECK(WdgM_GetLocalStatus(WDGM_SE_IPC_HANDLER, NULL_PTR) == E_NOT_OK, "GetLocalStatus accepted NULL");
+    CHECK(WdgM_GetLocalStatus(0x7777U, &l) == E_NOT_OK, "GetLocalStatus accepted an unknown entity");
+    CHECK(l == WDGM_LOCAL_STATUS_FAILED, "Status written for an unknown entity");
+
     /* 1. Healthy operation: feed expected indications → OK after 2 windows */
     CHECK(WdgM_Init() == E_OK, "WdgM_Init");
     for (window = 0; window < 2; window++)
@@ -512,9 +594,39 @@ static int test_wdgm(void)
     (void)WdgM_GetGlobalStatus(&g);
     CHECK(g == WDGM_GLOBAL_STATUS_FAILED, "Global status OK after a missed deadline");
 
+    /* 3c. An exit without an entry has no start time and is not a missed deadline */
+    CHECK(WdgM_Init() == E_OK, "WdgM re-Init");
+    Test_TickMs += 1000U;
+    (void)WdgM_CheckpointReached(WDGM_SE_SAFETY_ARBITRATOR, WDGM_CP_SA_EXIT);
+    (void)WdgM_GetLocalStatus(WDGM_SE_SAFETY_ARBITRATOR, &l);
+    CHECK(l == WDGM_LOCAL_STATUS_OK, "Exit without entry counted as a missed deadline");
+
+    /* 3d. One indication more than expected: a runnable that runs too often is a fault too */
+    CHECK(WdgM_Init() == E_OK, "WdgM re-Init");
+    wdgm_feed_all_entities();
+    (void)WdgM_CheckpointReached(WDGM_SE_SAFETY_ARBITRATOR, WDGM_CP_SA_ENVELOPE_CHECK);
+    WdgM_MainFunction();
+    WdgM_MainFunction();
+    (void)WdgM_GetLocalStatus(WDGM_SE_SAFETY_ARBITRATOR, &l);
+    CHECK(l == WDGM_LOCAL_STATUS_FAILED, "Too many indications accepted");
+    (void)WdgM_GetLocalStatus(WDGM_SE_VEHICLE_DYNAMICS, &l);
+    CHECK(l == WDGM_LOCAL_STATUS_OK, "Fault reported for the wrong entity");
+
     /* 4. Unknown entity rejected */
     CHECK(WdgM_CheckpointReached(0x7777U, WDGM_CP_SA_ENTRY) == E_NOT_OK,
           "Unknown SEID accepted");
+
+    /* 5. A requested reset is final: good windows do not bring the status back */
+    CHECK(WdgM_Init() == E_OK, "WdgM re-Init");
+    WdgM_PerformReset();
+    for (window = 0; window < 3; window++)
+    {
+        wdgm_feed_all_entities();
+        WdgM_MainFunction();
+        WdgM_MainFunction();
+        (void)WdgM_GetGlobalStatus(&g);
+        CHECK(g == WDGM_GLOBAL_STATUS_EXPIRED, "Requested reset taken back");
+    }
 
     printf("PASS: WdgM (alive OK, starvation FAILED, deadline EXPIRED)\n");
     return PASS;
@@ -526,6 +638,13 @@ static int test_wdgm(void)
 static int test_dem(void)
 {
     uint8 uds = 0U;
+    static const Dem_EventIdType captured[8] = {
+        DEM_EVENT_SAFETY_ENVELOPE_VIOLATED, DEM_EVENT_AI_CMD_PLAUSIBILITY_FAILED,
+        DEM_EVENT_SAFE_STATE_ENTRY,         DEM_EVENT_SAFE_STATE_TIMEOUT,
+        DEM_EVENT_WHEEL_SPEED_DELTA_HIGH,   DEM_EVENT_YAW_RATE_IMPLAUSIBLE,
+        DEM_EVENT_ROAD_MU_LOW_CONFIDENCE,   DEM_EVENT_SENSOR_REDUNDANCY_FAIL };
+    const Dem_FreezeFrameType frame = { 0 };
+    uint32 i;
 
     /* 1. PREFAILED below threshold: pendingDTC set, confirmedDTC clear */
     CHECK(Dem_SetEventStatus(DEM_EVENT_IPC_E2E_ERROR,
@@ -559,6 +678,22 @@ static int test_dem(void)
           "Unknown EventId accepted by getter");
     CHECK(Dem_GetEventUdsStatus(DEM_EVENT_IPC_E2E_ERROR, NULL_PTR) == E_NOT_OK,
           "NULL UdsStatus accepted");
+
+    /* 6. Freeze frames: eight events fill the store. After an event has healed, its new
+     *    freeze frame replaces the old one and needs no further slot. A ninth event has none */
+    CHECK(Dem_SetFreezeFrameData(0x9999U, &frame) == E_NOT_OK, "Freeze frame of an unknown event");
+    CHECK(Dem_SetFreezeFrameData(captured[0], NULL_PTR) == E_NOT_OK, "Freeze frame without data accepted");
+    for (i = 0U; i < 8U; i++)
+    {
+        CHECK(Dem_SetFreezeFrameData(captured[i], &frame) == E_OK, "Freeze frame refused");
+    }
+    CHECK(Dem_SetFreezeFrameData(captured[5], &frame) == E_OK, "Second freeze frame not ignored");
+    CHECK(Dem_SetFreezeFrameData(DEM_EVENT_IPC_E2E_ERROR, &frame) == E_NOT_OK,
+          "Freeze frame stored without a free slot");
+    for (i = 0U; i < 255U; i++) { (void)Dem_SetEventStatus(captured[5], DEM_EVENT_STATUS_PASSED); }
+    CHECK(Dem_SetFreezeFrameData(captured[5], &frame) == E_OK, "Freeze frame not updated after healing");
+    CHECK(Dem_SetFreezeFrameData(DEM_EVENT_IPC_E2E_ERROR, &frame) == E_NOT_OK,
+          "Update of a freeze frame has freed a slot");
 
     printf("PASS: DEM (debounce, UDS bits, parameter rejection)\n");
     return PASS;
@@ -643,6 +778,10 @@ static void init_chain(float32 speed_mps, float32 ay_mps2)
 /*=====================================================================================
  * arbitrator: envelope, debounce clamp, NaN rejection, supervision of the whole chain
  *====================================================================================*/
+/* The macro ASIL_D_REDUNDANT_VAR gives the inverse copy external linkage. The test uses this to
+ * flip a bit in it. */
+extern uint32 SA_SafeStateActive_inv;
+
 static int test_arbitrator(void)
 {
     Rte_SafetyArbitratorOutputType out;
@@ -651,6 +790,27 @@ static int test_arbitrator(void)
     uint8 uds = 0U;
     uint32 i;
     float32 limit;
+
+    /* 0. Without initialisation the runnables neither write an output nor change the mode,
+     *    although the port asks for the safe state. The ports refuse NULL */
+    out = (Rte_SafetyArbitratorOutputType){ 0 };
+    out.CommandedSteerAngle_deg = 7.0f;
+    out.SafeStateActive         = TRUE;
+    (void)Rte_Switch_SafetyMode(RTE_MODE_SAFETY_NORMAL);
+    CHECK(Rte_Write_SafetyArbitrator_ChassisCommand_Data(&out) == E_OK, "Write chassis command");
+    Rte_Runnable_SafetyArbitrator_10ms();
+    CHECK(Rte_Mode_SafetyMode() == RTE_MODE_SAFETY_NORMAL, "Mode changed without initialisation");
+    Rte_Runnable_SafeStateMgr_10ms();
+    Rte_Runnable_SafeStateMgr_10ms();
+    CHECK(Rte_IRead_SafetyArbitrator_ArbitrationResult(NULL_PTR) == E_NOT_OK, "IRead accepted NULL");
+    CHECK(Rte_Read_SafetyArbitrator_AiCommand_Data(NULL_PTR) == E_NOT_OK, "Read AI command accepted NULL");
+    CHECK(Rte_Read_SafetyArbitrator_VehicleDynamics_Data(NULL_PTR) == E_NOT_OK, "Read dynamics accepted NULL");
+    CHECK(Rte_Write_SafetyArbitrator_ChassisCommand_Data(NULL_PTR) == E_NOT_OK, "Write command accepted NULL");
+    CHECK(Rte_Write_SafetyArbitrator_SafeStateCmd_Data(NULL_PTR) == E_NOT_OK, "Write safe state accepted NULL");
+    CHECK(Rte_Write_SafetyArbitrator_VehicleDynamics_Data(NULL_PTR) == E_NOT_OK, "Write dynamics accepted NULL");
+    Rte_UpdateAiCommandFromIpc(NULL_PTR);
+    (void)Rte_IRead_SafetyArbitrator_ArbitrationResult(&out);
+    CHECK(out.CommandedSteerAngle_deg == 7.0f, "Output written without initialisation");
 
     /* 1. A plausible command passes, and alive supervision is satisfied in IDLE */
     init_chain(10.0f, 6.0f);
@@ -765,6 +925,102 @@ static int test_arbitrator(void)
     CHECK(out.SafeStateActive == FALSE, "Safe state not released");
     CHECK(out.CommandedSteerAngle_deg == 1.0f, "Command not passed after the release");
 
+    /* 10. Speed or friction that is not a number: rejected in the same cycle, and the limits
+     *     that replace them are finite */
+    for (i = 0U; i < 6U; i++)
+    {
+        Rte_VehicleDynamicsStateType state = { 0 };
+        Rte_AiCommandType            cmd   = { 0 };
+
+        init_chain(10.0f, 6.0f);
+        CHECK(run_chain(3.0f, 1.0f, 0.0f).SafeStateActive == FALSE, "Plausible command rejected");
+        (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&state);
+        if (i < 3U) { state.VehicleSpeed_mps = bad[i]; }
+        else        { state.RoadMuEstimate   = bad[i - 3U]; }
+        cmd.RequestedSteerAngle_deg = 3.0f;
+        Rte_UpdateAiCommandFromIpc(&cmd);
+        (void)Rte_Write_SafetyArbitrator_VehicleDynamics_Data(&state);
+        Rte_Runnable_SafetyArbitrator_10ms();
+        (void)Rte_IRead_SafetyArbitrator_ArbitrationResult(&out);
+        CHECK(out.SafeStateActive == TRUE, "Command passed without speed or friction");
+        CHECK(isfinite(out.CommandedSteerAngle_deg) != 0, "Steering not finite without speed or friction");
+        CHECK(out.CommandedAcceleration_mps2 == 0.0f, "Acceleration without speed or friction");
+    }
+
+    /* 11. The safe state manager also follows the mode alone, without a request of the
+     *     arbitrator: safe state and emergency */
+    for (i = 0U; i < 2U; i++)
+    {
+        init_chain(10.0f, 6.0f);
+        CHECK(run_chain(3.0f, 1.0f, 0.0f).SafeStateActive == FALSE, "Plausible command rejected");
+        (void)Rte_Switch_SafetyMode((i == 0U) ? RTE_MODE_SAFETY_SAFE_STATE : RTE_MODE_SAFETY_EMERGENCY);
+        Rte_Runnable_SafeStateMgr_10ms();
+        Rte_Runnable_SafeStateMgr_10ms();
+        (void)Rte_IRead_SafetyArbitrator_ArbitrationResult(&out);
+        CHECK(out.SafeStateActive == TRUE, "Mode change without a safe state");
+        CHECK(out.CommandedAcceleration_mps2 < 0.0f, "Mode change without braking");
+        CHECK(out.CommandedSteerAngle_deg < 3.0f, "Mode change without steering return");
+    }
+
+    /* 12. The envelope holds to the other side as well */
+    init_chain(10.0f, 6.0f);
+    for (i = 0U; i < 5U; i++) { (void)run_chain(-3.0f, 0.0f, 0.0f); }
+    limit = atanf(0.8f * 9.81f * 0.70f * 2.85f / 100.0f) * 57.29578f;
+    out = run_chain(-30.0f, 0.0f, 0.0f);
+    CHECK(out.CommandedSteerAngle_deg >= -limit, "Steering outside the envelope passed on, other side");
+    CHECK(out.CommandedSteerAngle_deg < -3.0f, "Steering of the other side not passed on");
+    CHECK(run_chain(-30.0f, 0.0f, 0.0f).SafeStateActive == TRUE, "No safe state, other side");
+
+    /* 13. A failed check of the sensors blocks a plausible command in the same cycle */
+    init_chain(10.0f, 6.0f);
+    CHECK(run_chain(3.0f, 1.0f, 0.0f).SafeStateActive == FALSE, "Plausible command rejected");
+    {
+        VD_RawSensorsType lost = { 0 };
+
+        lost.YawRate_radps = NAN;
+        VD_SetRawSensors(&lost);
+    }
+    out = run_chain(3.0f, 1.0f, 0.0f);
+    CHECK(out.SafeStateActive == TRUE, "Command passed without valid sensors");
+    CHECK(out.CommandedAcceleration_mps2 == 0.0f, "Acceleration without valid sensors");
+
+    /* 14. The number of rejections stops at 255 instead of starting again at zero */
+    init_chain(10.0f, 6.0f);
+    for (i = 0U; i < 300U; i++)
+    {
+        out = run_chain(0.0f, 0.0f, 1.0f);
+        CHECK(out.ArbitrationCount == ((i < 254U) ? (uint8)(i + 1U) : 255U), "Number of rejections");
+    }
+
+    /* 15. At standstill the brake is held until an external release */
+    init_chain(0.0f, 0.0f);
+    CHECK(run_chain(541.0f, 0.0f, 0.0f).SafeStateActive == TRUE, "No safe state at standstill");
+    for (i = 0U; i < 10U; i++) { (void)run_chain(0.0f, 0.0f, 0.0f); }
+    (void)Rte_IRead_SafetyArbitrator_ArbitrationResult(&out);
+    CHECK(out.CommandedAcceleration_mps2 < -6.0f, "Brake not held at standstill");
+    (void)Rte_Switch_SafetyMode(RTE_MODE_SAFETY_NORMAL);
+    for (i = 0U; i < 4U; i++) { (void)run_chain(1.0f, 0.5f, 0.0f); }
+    (void)Rte_IRead_SafetyArbitrator_ArbitrationResult(&out);
+    CHECK(out.SafeStateActive == FALSE, "Brake still held after the release");
+    CHECK(out.CommandedAcceleration_mps2 == 0.5f, "Command not passed after the release at standstill");
+
+    /* 16. A flipped bit in the stored safe-state flag: emergency in the same cycle, brakes in
+     *     the next one, and the event stays confirmed */
+    for (i = 0U; i < 32U; i++)
+    {
+        init_chain(10.0f, 6.0f);
+        CHECK(run_chain(3.0f, 1.0f, 0.0f).SafeStateActive == FALSE, "Plausible command rejected");
+        SA_SafeStateActive_inv ^= (uint32)1U << i;
+        (void)run_chain(3.0f, 1.0f, 0.0f);
+        CHECK(Rte_Mode_SafetyMode() == RTE_MODE_SAFETY_EMERGENCY, "Flipped bit without an emergency");
+        (void)run_chain(3.0f, 1.0f, 0.0f);
+        (void)Rte_IRead_SafetyArbitrator_ArbitrationResult(&out);
+        CHECK(out.SafeStateActive == TRUE, "No safe state after a flipped bit");
+        CHECK(out.CommandedAcceleration_mps2 < 0.0f, "No braking after a flipped bit");
+        (void)Dem_GetEventUdsStatus(DEM_EVENT_SENSOR_REDUNDANCY_FAIL, &uds);
+        CHECK((uds & 0x08U) != 0U, "Flipped bit not recorded");
+    }
+
     printf("PASS: Safety arbitrator (envelope, debounce, NaN, supervision)\n");
     return PASS;
 }
@@ -777,6 +1033,13 @@ static int test_dynamics(void)
     VD_RawSensorsType            raw = { 0 };
     Rte_VehicleDynamicsStateType st  = { 0 };
     uint32 i;
+
+    /* 0. Without initialisation nothing is published */
+    st.VehicleSpeed_mps = 7.0f;
+    (void)Rte_Write_SafetyArbitrator_VehicleDynamics_Data(&st);
+    Rte_Runnable_VehicleDynamics_10ms();
+    (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
+    CHECK(st.VehicleSpeed_mps == 7.0f, "Published without initialisation");
 
     /* 1. Without a sensor sample the sensors are not valid */
     VD_Init();
@@ -802,6 +1065,32 @@ static int test_dynamics(void)
     CHECK(st.SensorRedundancyOk == FALSE, "Non-finite sensor value accepted");
     CHECK(isfinite(st.VehicleSpeed_mps) != 0, "Non-finite speed published");
 
+    /* 3b. Each of the eight values alone, as NaN and as infinity of both signs */
+    for (i = 0U; i < 24U; i++)
+    {
+        static const float32 bad[3] = { NAN, INFINITY, -INFINITY };
+        float32 value[8] = { 30.0f, 30.0f, 30.0f, 30.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+
+        VD_Init();
+        set_sensors(10.0f, 0.0f);
+        Rte_Runnable_VehicleDynamics_10ms();
+        (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
+        CHECK(st.SensorRedundancyOk == TRUE, "Good sensors reported as faulty");
+
+        value[i / 3U] = bad[i % 3U];
+        raw = (VD_RawSensorsType){ .WheelFL_rps = value[0], .WheelFR_rps = value[1],
+                                   .WheelRL_rps = value[2], .WheelRR_rps = value[3],
+                                   .YawRate_radps = value[4], .LateralAccel_mps2 = value[5],
+                                   .LongAccel_mps2 = value[6], .SteerAngle_deg = value[7] };
+        VD_SetRawSensors(&raw);
+        Rte_Runnable_VehicleDynamics_10ms();
+        (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
+        CHECK(st.SensorRedundancyOk == FALSE, "Non-finite sensor value accepted");
+        CHECK(fabsf(st.VehicleSpeed_mps - 10.0f) < 0.01f, "Rejected sample changed the speed");
+        CHECK(isfinite(st.RoadMuEstimate) != 0, "Non-finite friction published");
+    }
+    raw = (VD_RawSensorsType){ 0 };
+
     /* 4. Left/right difference on a straight road: fault after 3 cycles, and it stays,
      *    also beyond 256 cycles (the counter must not wrap) */
     VD_Init();
@@ -815,6 +1104,36 @@ static int test_dynamics(void)
         (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
         CHECK((st.SensorRedundancyOk == TRUE) == (i < 2U), "Wheel speed difference");
     }
+
+    /* 4b. The same difference in a curve is normal: 10 deg of steering, no fault */
+    VD_Init();
+    raw.SteerAngle_deg = 10.0f;
+    VD_SetRawSensors(&raw);
+    for (i = 0U; i < 20U; i++)
+    {
+        Rte_Runnable_VehicleDynamics_10ms();
+        (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
+        CHECK(st.SensorRedundancyOk == TRUE, "Wheel speed difference in a curve reported as a fault");
+    }
+
+    /* 4c. The counter goes down one step for each good cycle: two faults, one good cycle and
+     *     another two faults reach the limit of three */
+    VD_Init();
+    for (i = 0U; i < 5U; i++)
+    {
+        raw.SteerAngle_deg = (i == 2U) ? 10.0f : 0.0f;
+        VD_SetRawSensors(&raw);
+        Rte_Runnable_VehicleDynamics_10ms();
+        (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
+        CHECK((st.SensorRedundancyOk == TRUE) == (i < 4U), "Debounce of the wheel speed difference");
+    }
+
+    /* 4d. A wheel speed above the range of the sensor is limited to 260 rad/s */
+    VD_Init();
+    set_sensors(1000.0f, 0.0f);
+    Rte_Runnable_VehicleDynamics_10ms();
+    (void)Rte_Read_SafetyArbitrator_VehicleDynamics_Data(&st);
+    CHECK(fabsf(st.VehicleSpeed_mps - (260.0f * VD_WHEEL_RADIUS_M)) < 0.01f, "Wheel speed not limited");
 
     /* 5. Yaw rate that does not fit the wheel speeds: fault after 5 cycles */
     VD_Init();
@@ -1036,6 +1355,45 @@ static int test_idps(void)
           "Diagnostic frame rejected by the receiver");
     CHECK(out.FrameType == IPC_FRAME_DIAG_EVENT, "Diagnostic frame type");
     CHECK((out.Payload[0] == 0x0AU) && (out.Payload[3] == 0x03U), "Diagnostic source address");
+
+    /* 5. A source has one limit for each service: a used-up service does not block another */
+    CHECK(IDPS_Init() == 0, "IDPS_Init");
+    len = make_someip(pkt, 0x1236U, 8U);
+    for (i = 0U; i < 40U; i++) { (void)IDPS_ProcessPacket(0x0A000004U, pkt, len); }
+    CHECK(!IDPS_ProcessPacket(0x0A000004U, pkt, len), "Used-up service forwarded");
+    len = make_someip(pkt, 0x1234U, 8U);
+    CHECK(IDPS_ProcessPacket(0x0A000004U, pkt, len), "Limit of one service blocks another");
+
+    /* 5b. Tokens come back with time: none after 99 ms, one after 100 ms, and after an hour
+     *     no more than one burst */
+    len = make_someip(pkt, 0x1236U, 8U);
+    Test_TimeNs += 99000000ULL;
+    CHECK(!IDPS_ProcessPacket(0x0A000004U, pkt, len), "Token before the interval is over");
+    Test_TimeNs += 1000000ULL;
+    CHECK(IDPS_ProcessPacket(0x0A000004U, pkt, len), "No token after 100 ms");
+    CHECK(!IDPS_ProcessPacket(0x0A000004U, pkt, len), "Two tokens after 100 ms");
+    Test_TimeNs += 3600000000000ULL;
+    for (i = 0U; (i < 100U) && IDPS_ProcessPacket(0x0A000004U, pkt, len); i++) { }
+    CHECK(i == 20U, "Not exactly one burst after an hour");
+
+    /* 6. 64 pairs of source and service fill the table. A new source is dropped, a known one
+     *    is still served */
+    CHECK(IDPS_Init() == 0, "IDPS_Init");
+    for (i = 1U; i <= 64U; i++)
+    {
+        CHECK(IDPS_ProcessPacket(0x0A010000U + i, pkt, len), "Tracked source dropped");
+    }
+    CHECK(!IDPS_ProcessPacket(0x0A020000U, pkt, len), "Source without a limit forwarded");
+    CHECK(IDPS_ProcessPacket(0x0A010001U, pkt, len), "Known source dropped with a full table");
+
+    /* 7. Statistics need both pointers */
+    pass = 1234U;
+    drop = 1234U;
+    IDPS_GetStats(NULL, &drop);
+    IDPS_GetStats(&pass, NULL);
+    CHECK((pass == 1234U) && (drop == 1234U), "Statistics written despite a NULL pointer");
+    IDPS_GetStats(&pass, &drop);
+    CHECK((pass == 65U) && (drop == 0U), "Statistics of 64 sources");
 
     printf("PASS: IDPS firewall (byte order, MAC, length, rate limit)\n");
     return PASS;

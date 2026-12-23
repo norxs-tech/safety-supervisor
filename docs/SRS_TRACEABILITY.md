@@ -93,9 +93,11 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 
 | Metric | Value | Gate |
 |---|---|---|
-| Line coverage (all modules with unit tests) | 96.5 % | ≥ 90 % (`unit-tests` job, gcovr) |
-| Function coverage | 98.9 % | reported |
-| Branch coverage | 81.3 % | reported |
+| Line coverage (all modules with unit tests) | 99.0 % | ≥ 90 % (`unit-tests` job, gcovr) |
+| Function coverage | 100 % | reported |
+| Branch coverage | 94.8 % | reported |
+| MC/DC, decisions with several conditions | 87 of 87 conditions | 100 % (`mcdc` job, `tools/check_mcdc.py`) |
+| Decisions with one condition, true and false | 149 of 166 | the others are listed in [COVERAGE_DEVIATIONS.md](COVERAGE_DEVIATIONS.md) |
 
 ## Open Items
 
@@ -105,7 +107,7 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 | `OS_CORE_CLOCK_HZ` (400 MHz by default) must match the clock tree of the device | Integrator |
 | `__stack_chk_guard` is to be set from the random number generator of the HSE | Integrator |
 | Supervision of the program flow in `WdgM` | Not implemented |
-| MC/DC coverage | Not measured |
+| 17 decisions with one condition, for example the RAM test with a defect, need fault injection on the target or another calibration | Integrator |
 
 The assumptions of use are in section 7 of the [hazard analysis](HARA_ASS_SEooC_001.md).
 
