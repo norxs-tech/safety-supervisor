@@ -11,6 +11,7 @@
  * @history
  * Version      Date        Author          Modification
  * 0.9.0-RC1    2026-06-01  norxs-lab       V3.0 AUTOSAR R25-11 Refactoring
+ * 0.11.2       2026-12-24  norxs-lab       ASIL_D_REDUNDANT_VAR: both copies with internal linkage
  * =====================================================================================
  */
 
@@ -91,12 +92,13 @@ typedef struct
 
 /*=====================================================================================
  * ASIL D Bitwise Redundancy Macro
- *  Usage: ASIL_D_REDUNDANT_VAR(uint32, myVar)
+ *  Usage: ASIL_D_REDUNDANT_VAR(uint32, myVar);  -- at file scope, without "static": the
+ *         macro makes the variable and its inverse copy private to the file
  *         ASIL_D_CHECK(myVar)  -- returns TRUE if consistent
  *====================================================================================*/
 #define ASIL_D_REDUNDANT_VAR(type, name) \
-    type name;                           \
-    type name##_inv
+    static type name;                    \
+    static type name##_inv
 
 #define ASIL_D_SET(name, value)          \
     do {                                 \

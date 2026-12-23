@@ -3,10 +3,10 @@
 **Tools:** GCC 14.2, `-fcondition-coverage`, `tools/check_mcdc.py`
 **Scope:** the modules in `src/` with unit tests, on the host.
 
-| Decisions | Before | Now |
+| Decisions | Version 0.10.1 | Version 0.11.2 |
 |---|---:|---:|
 | With several conditions: conditions with MC/DC | 49 of 87 | **87 of 87** |
-| With one condition: true and false | 116 of 166 | **149 of 166** |
+| With one condition: true and false | 116 of 166 | **152 of 169** |
 
 CI runs the tool on every push. It fails if a condition is open that is not in the table below, and
 also if a decision of the table is complete.
@@ -40,6 +40,10 @@ All of them have one condition.
 Coverage shows that a condition was exercised, not that a test would notice an error in it. Each of
 the 38 conditions that were open before was therefore replaced by a constant, one at a time. The tests
 found every replacement; the tests of version 0.10.1 had found none.
+
+The table of the rate limiter was checked in the same way with 20 errors in version 0.11.2, among them
+wrong limits of the time after which an entry is used again. The tests found 19. The other one leaves out
+the time stamp of a new entry; the refill that follows sets it before it is used.
 
 ## Not measured
 

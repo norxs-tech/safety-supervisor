@@ -27,6 +27,7 @@
  * Version      Date        Author          Modification
  * 0.9.1        2026-06-11  norxs-lab       Expanded suite: KAT, negative, WdgM, DEM
  * 0.10.0       2026-12-22  norxs-lab       AUTOSAR vectors; arbitrator, dynamics, OTA, IDPS
+ * 0.11.2       2026-12-24  norxs-lab       IDPS: replaced table entries, failing clock
  * =====================================================================================
  */
 #include <stdio.h>
@@ -67,13 +68,21 @@ static boolean           Test_OtaWatchdog;
 static OTA_BankType      Test_OtaBank;
 static uint32            Test_OtaResets;
 static uint64_t          Test_TimeNs = 1000000000ULL;
+static boolean           Test_ClockFails;
 
 uint32 Os_GetTickMs(void) { return Test_TickMs; }
 
-/* Clock of the firewall. The test sets it, so the rate limit does not depend on the host. */
+/* Clock of the firewall. The test sets it, so the rate limit does not depend on the host. A
+ * failing clock leaves values behind that nobody may use. */
 int clock_gettime(clockid_t ClockId, struct timespec *Time)
 {
     (void)ClockId;
+    if (Test_ClockFails)
+    {
+        Time->tv_sec  = (time_t)0x7FFFFFFF;
+        Time->tv_nsec = 0L;
+        return -1;
+    }
     Time->tv_sec  = (time_t)(Test_TimeNs / 1000000000ULL);
     Time->tv_nsec = (long)(Test_TimeNs % 1000000000ULL);
     return 0;
@@ -493,7 +502,7 @@ static int test_ipc(void)
 /*=====================================================================================
  * asild: ASIL D bitwise redundancy macros
  *====================================================================================*/
-static ASIL_D_REDUNDANT_VAR(uint32, AsilTestVar);
+ASIL_D_REDUNDANT_VAR(uint32, AsilTestVar);
 
 static int test_asild(void)
 {
@@ -778,9 +787,8 @@ static void init_chain(float32 speed_mps, float32 ay_mps2)
 /*=====================================================================================
  * arbitrator: envelope, debounce clamp, NaN rejection, supervision of the whole chain
  *====================================================================================*/
-/* The macro ASIL_D_REDUNDANT_VAR gives the inverse copy external linkage. The test uses this to
- * flip a bit in it. */
-extern uint32 SA_SafeStateActive_inv;
+/* tests/test_access_arbitrator.c */
+extern void Test_FlipSafeStateInverse(uint32 Mask);
 
 static int test_arbitrator(void)
 {
@@ -1010,7 +1018,7 @@ static int test_arbitrator(void)
     {
         init_chain(10.0f, 6.0f);
         CHECK(run_chain(3.0f, 1.0f, 0.0f).SafeStateActive == FALSE, "Plausible command rejected");
-        SA_SafeStateActive_inv ^= (uint32)1U << i;
+        Test_FlipSafeStateInverse((uint32)1U << i);
         (void)run_chain(3.0f, 1.0f, 0.0f);
         CHECK(Rte_Mode_SafetyMode() == RTE_MODE_SAFETY_EMERGENCY, "Flipped bit without an emergency");
         (void)run_chain(3.0f, 1.0f, 0.0f);
@@ -1386,7 +1394,82 @@ static int test_idps(void)
     CHECK(!IDPS_ProcessPacket(0x0A020000U, pkt, len), "Source without a limit forwarded");
     CHECK(IDPS_ProcessPacket(0x0A010001U, pkt, len), "Known source dropped with a full table");
 
-    /* 7. Statistics need both pointers */
+    /* 6b. A pair gives its entry away only when its bucket is full again, 2 s after its last
+     *     refill. One nanosecond earlier it keeps it */
+    Test_TimeNs += 1000000000ULL;
+    CHECK(IDPS_ProcessPacket(0x0A010001U, pkt, len), "Known source dropped after a second");
+    Test_TimeNs += 999999999ULL;
+    CHECK(!IDPS_ProcessPacket(0x0A020000U, pkt, len), "Entry replaced before its bucket is full");
+    Test_TimeNs += 1ULL;
+    CHECK(IDPS_ProcessPacket(0x0A020000U, pkt, len), "New source dropped although entries are silent");
+    IDPS_GetStats(&pass, &drop);
+    CHECK((pass == 67U) && (drop == 0U), "Packets of the replaced entry are not counted");
+
+    /* 6c. Only the entry that has been silent long enough is replaced, wherever it is in the
+     *     table. Its pair comes back with one burst, as if it had kept the entry */
+    CHECK(IDPS_Init() == 0, "IDPS_Init");
+    for (i = 1U; i <= 64U; i++)
+    {
+        Test_TimeNs += 1000000ULL;
+        CHECK(IDPS_ProcessPacket(0x0A010000U + i, pkt, len), "Tracked source dropped");
+    }
+    for (i = 0U; i < 19U; i++)
+    {
+        CHECK(IDPS_ProcessPacket(0x0A010008U, pkt, len), "Burst of a tracked source");
+    }
+    CHECK(!IDPS_ProcessPacket(0x0A010008U, pkt, len), "Burst longer than 20 packets");
+    Test_TimeNs += 1900000000ULL;
+    for (i = 1U; i <= 64U; i++)
+    {
+        if (i != 8U)
+        {
+            CHECK(IDPS_ProcessPacket(0x0A010000U + i, pkt, len), "Tracked source dropped");
+        }
+    }
+    Test_TimeNs += 44000000ULL;   /* 2 s after the first packet of 0x0A010008 */
+    CHECK(IDPS_ProcessPacket(0x0A020000U, pkt, len), "Silent entry not replaced");
+    CHECK(!IDPS_ProcessPacket(0x0A020001U, pkt, len), "A second entry replaced too early");
+    CHECK(!IDPS_ProcessPacket(0x0A010008U, pkt, len), "0x0A010008 still has an entry");
+    IDPS_GetStats(&pass, &drop);
+    CHECK((pass == 147U) && (drop == 1U), "Dropped packets of the replaced entry are not counted");
+    Test_TimeNs += 2000000000ULL;
+    for (i = 0U; (i < 100U) && IDPS_ProcessPacket(0x0A010008U, pkt, len); i++) { }
+    CHECK(i == 20U, "Not exactly one burst after the return");
+
+    /* 6d. While the clock fails or stands before the last refill, nothing is refilled and
+     *     nothing is replaced: the limit stays in force */
+    CHECK(IDPS_Init() == 0, "IDPS_Init");
+    for (i = 1U; i <= 64U; i++)
+    {
+        CHECK(IDPS_ProcessPacket(0x0A010000U + i, pkt, len), "Tracked source dropped");
+    }
+    Test_ClockFails = TRUE;
+    for (i = 0U; (i < 100U) && IDPS_ProcessPacket(0x0A010001U, pkt, len); i++) { }
+    CHECK(i == 19U, "Bucket refilled without a clock");
+    CHECK(!IDPS_ProcessPacket(0x0A020000U, pkt, len), "Entry replaced without a clock");
+    Test_ClockFails = FALSE;
+    Test_TimeNs -= 500000000ULL;
+    CHECK(!IDPS_ProcessPacket(0x0A010001U, pkt, len), "Bucket refilled by a clock set back");
+    CHECK(!IDPS_ProcessPacket(0x0A020000U, pkt, len), "Entry replaced by a clock set back");
+    Test_TimeNs += 600000000ULL;
+    CHECK(IDPS_ProcessPacket(0x0A010001U, pkt, len), "No token after the clock has returned");
+
+    /* 6e. An entry that is made without a clock starts with one burst, and is filled as soon as
+     *     the clock works */
+    CHECK(IDPS_Init() == 0, "IDPS_Init");
+    Test_ClockFails = TRUE;
+    for (i = 0U; (i < 100U) && IDPS_ProcessPacket(0x0A010001U, pkt, len); i++) { }
+    CHECK(i == 20U, "Not exactly one burst without a clock");
+    Test_ClockFails = FALSE;
+    CHECK(IDPS_ProcessPacket(0x0A010001U, pkt, len), "No token after the clock has returned");
+
+    /* 7. Statistics need both pointers. A new start clears them */
+    CHECK(IDPS_Init() == 0, "IDPS_Init");
+    for (i = 1U; i <= 64U; i++)
+    {
+        CHECK(IDPS_ProcessPacket(0x0A010000U + i, pkt, len), "Tracked source dropped");
+    }
+    CHECK(IDPS_ProcessPacket(0x0A010001U, pkt, len), "Known source dropped");
     pass = 1234U;
     drop = 1234U;
     IDPS_GetStats(NULL, &drop);

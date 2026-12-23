@@ -1,6 +1,6 @@
 # Hazard Analysis and Risk Assessment: Safety Supervisor
 
-**Document:** ASS-SEooC-HARA-001, version 0.10.1, 2026-12-22 \
+**Document:** ASS-SEooC-HARA-001, version 0.11.2, 2026-12-24 \
 **Method:** ISO 26262-3:2018, clause 6 \
 **Element:** norxs Autonomous Safety-Supervisor Gateway, developed as a safety element out of context (SEooC)
 

@@ -1,6 +1,6 @@
 # Software Safety Requirements & Traceability Matrix
 
-**Document:** ASS-SEooC-SRS-001, version 0.10.1, 2026-12-22 \
+**Document:** ASS-SEooC-SRS-001, version 0.11.2, 2026-12-24 \
 **Scope:** software safety requirements (ISO 26262-6:2018, clause 6) and their verification (clauses 9
 to 11) for the Cortex-M7 \
 **Source:** safety goals of the [hazard analysis](HARA_ASS_SEooC_001.md)
@@ -87,7 +87,7 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 |---|---|---|---|---|---|
 | SSR-SEC-001 | Authenticate chassis-bound frames with CMAC-AES-128 via the HSE; report MAC failures to DEM | D | `Csm.c` HSE MU descriptors | SA + REV; HIL with the HSE by the integrator | misra-lint |
 | SSR-SEC-002 | Start a new firmware only when the port reports a valid signature; commit it after 25 boots; return to the previous bank after a watchdog reset (UN R156) | B | `OtaRollback.c`; signature check in the integrator's port | UT `ota_rollback_test`; HIL for the port by the integrator | unit-tests |
-| SSR-SEC-003 | Forward an AI command only with a valid MAC; drop unknown services, wrong lengths and datagrams above the rate limit (UN R155) | D | `app_idps.c` | UT `idps_firewall_test` | unit-tests |
+| SSR-SEC-003 | Forward an AI command only with a valid MAC; drop unknown services, wrong lengths and datagrams above the rate limit; use the entry of a silent sender again; keep the limit when the clock fails (UN R155) | D | `app_idps.c` | UT `idps_firewall_test` | unit-tests |
 
 ## Coverage of the modules with unit tests
 
@@ -97,7 +97,7 @@ stack-usage CI), **REV** design review artifact. CI job names refer to
 | Function coverage | 100 % | reported |
 | Branch coverage | 94.8 % | reported |
 | MC/DC, decisions with several conditions | 87 of 87 conditions | 100 % (`mcdc` job, `tools/check_mcdc.py`) |
-| Decisions with one condition, true and false | 149 of 166 | the others are listed in [COVERAGE_DEVIATIONS.md](COVERAGE_DEVIATIONS.md) |
+| Decisions with one condition, true and false | 152 of 169 | the others are listed in [COVERAGE_DEVIATIONS.md](COVERAGE_DEVIATIONS.md) |
 
 ## Open Items
 

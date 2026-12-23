@@ -39,7 +39,7 @@
 <path class="m-k m-k--signal" d="M680 182.002 H734" marker-end="url(#f-signal)"/>
 <rect class="m-b m-soft" x="20" y="38" width="174" height="60"/>
 <text class="m-t" x="107" y="64.5" text-anchor="middle">SOA gateway</text>
-<text class="m-s" x="107" y="81.5" text-anchor="middle">autosar-soa-gateway</text>
+<text class="m-s" x="107" y="81.5" text-anchor="middle">vehicle-soa-gateway</text>
 <rect class="m-b m-ours" x="20" y="140" width="174" height="72"/>
 <text class="m-t" x="107" y="172.5" text-anchor="middle">app_idps</text>
 <text class="m-s" x="107" y="189.5" text-anchor="middle">filter, rate, CMAC</text>

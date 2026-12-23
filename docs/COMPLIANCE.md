@@ -1,6 +1,6 @@
 # Compliance Statement: norxs Autonomous Safety-Supervisor Gateway (SEooC)
 
-Document: ASS-SEooC-COMP-001 · Version 0.10.1 · 2026-12-22
+Document: ASS-SEooC-COMP-001 · Version 0.11.2 · 2026-12-24
 Owner: norxs Technology LLC, Open Source Program Office (contact@norxs.com)
 
 This document states how this repository implements the norxs Technology LLC
@@ -18,7 +18,7 @@ and the **NIST Cybersecurity Framework (CSF) 2.0**.
 | 3.1.4 Program scope | All public repositories of the `norxs-tech` GitHub organisation |
 | 3.1.5 License obligations | Inbound: **no third-party source is incorporated** (checked by the SBOM and the header scan in CI). Outbound: norxs RI License v1.0 with an attribution requirement (section 4 of `LICENSE`) |
 | 3.2.1 Access | License inquiries: contact@norxs.com or the contact form at https://www.norxs.com/ |
-| 3.3.1 Bill of materials | SPDX 2.3 SBOM at `sbom/safety-supervisor-0.10.1.spdx.json` with SHA-1 and SHA-256 per file; CI job `supply-chain-compliance` checks it on every push and pull request |
+| 3.3.1 Bill of materials | SPDX 2.3 SBOM at `sbom/safety-supervisor-0.11.2.spdx.json` with SHA-1 and SHA-256 per file; CI job `supply-chain-compliance` checks it on every push and pull request |
 | 3.3.2 License compliance | One license for the whole code; the CI job checks the copyright and license header of every source file |
 | 3.4.1 Compliance artifacts | SBOM, `NOTICE` and `LICENSE` are part of the repository |
 | 3.6.1 Conformance | Self-certified by norxs Technology LLC |

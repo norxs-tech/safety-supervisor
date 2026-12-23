@@ -3,7 +3,16 @@
 All notable changes are listed here. The versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.11.2] - 2026-12-24
+
+### Fixed
+
+- Firewall: with 64 pairs of source and service in the table of the rate limiter, every new pair was
+  dropped until the next start. A pair that has been silent for 2 s now gives its entry away. Its bucket
+  is full again by then, so its limit does not change.
+- Firewall: when the clock fails, the limit stays in force. Before, the time was not defined.
+- `ASIL_D_REDUNDANT_VAR` gives both copies internal linkage. The inverse copy of the safe-state flag was
+  visible to the whole program.
 
 ### Added
 
@@ -15,7 +24,11 @@ All notable changes are listed here. The versions follow
 
 ### Changed
 
+- Terms for contributions in `CONTRIBUTING.md`: norxs may also pass contributions on under other
+  terms, including those of a commercial license.
+- `NOTICE`: the rights of others that the license does not cover.
 - The firewall test sets its own time and no longer depends on the clock of the host.
+- The release workflow can also be started by hand; it then creates the tag of the version.
 
 ## [0.10.1] - 2026-12-22
 

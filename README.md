@@ -9,13 +9,13 @@ A reference implementation by [norxs Technology LLC](https://www.norxs.com/).
 
 | | |
 |---|---|
-| **Version** | 0.10.1 · [Releases](https://github.com/norxs-tech/safety-supervisor/releases) · [Changes](CHANGELOG.md) |
+| **Version** | 0.11.2 · [Releases](https://github.com/norxs-tech/safety-supervisor/releases) · [Changes](CHANGELOG.md) |
 | **Language** | C11, MISRA C:2023 as coding guideline |
 | **Target** | NXP S32G: Cortex-M7; firewall library for the Cortex-A53 with QNX |
 | **Designed for** | ISO 26262 (ASIL D, SEooC), AUTOSAR R25-11 Classic Platform, UN R155 |
 | **Compliance** | [ISO/IEC 5230, ISO/IEC 18974 and NIST CSF 2.0](docs/COMPLIANCE.md) |
 | **Part of** | [Zonal E/E reference stack](https://www.norxs.com/capability/zonal#safety-supervisor), www.norxs.com |
-| **Bill of materials** | [SPDX 2.3](sbom/safety-supervisor-0.10.1.spdx.json) |
+| **Bill of materials** | [SPDX 2.3](sbom/safety-supervisor-0.11.2.spdx.json) |
 | **License** | [norxs Reference Implementation License v1.0](LICENSE) |
 
 ## Overview
@@ -32,7 +32,7 @@ listed under [Status and limitations](#status-and-limitations).
 ![Structure of the supervisor: firewall library, ring buffer, safety chain and basic software](docs/img/structure.svg)
 
 The Cortex-A53 side of the same architecture is in
-[autosar-soa-gateway](https://github.com/norxs-tech/autosar-soa-gateway).
+[vehicle-soa-gateway](https://github.com/norxs-tech/vehicle-soa-gateway).
 
 ## Safety envelope
 
@@ -65,7 +65,7 @@ runs and compares them with the figures, on every push in CI as well.
 |---|---|
 | Unit tests on the host (ASan and UBSan) | **13 of 13 groups passed** |
 | Line / function coverage of the tested modules | **99.0 % / 100 %** (gcovr), limit in CI 90 % of the lines |
-| MC/DC of the tested modules | **87 of 87** conditions in decisions with several conditions; of the decisions with one condition, 149 of 166 have been true and false. The [coverage record](docs/COVERAGE_DEVIATIONS.md) gives the reason for the others |
+| MC/DC of the tested modules | **87 of 87** conditions in decisions with several conditions; of the decisions with one condition, 152 of 169 have been true and false. The [coverage record](docs/COVERAGE_DEVIATIONS.md) gives the reason for the others |
 | E2E Profile 5 and Profile 22 | example vectors of AUTOSAR PRS_E2EProtocol, every single-bit error of a frame |
 | cppcheck (`--enable=all`), CodeQL | 0 findings; deviations are recorded in `tools/cppcheck_suppressions.txt` |
 | Cortex-M7 image | compiled with `-Werror` and linked in CI |
@@ -88,7 +88,7 @@ runs and compares them with the figures, on every push in CI as well.
 | `safety_arbitrator_test` | `swc/swc_safety_arbitrator`, `swc/swc_safe_state_mgr` | Steering limited in the first cycle, safe state in the second; no angle above the friction limit at 30 m/s; yaw limit; return to zero without a step; NaN and infinity rejected; watchdog supervision holds in normal operation and in the safe state |
 | `vehicle_dynamics_test` | `swc/swc_vehicle_dynamics` | No release without sensor data; speed and friction in use; range and age of the friction estimate; wheel speed and yaw plausibility over 600 cycles |
 | `ota_rollback_test` | `bsw/OtaRollback.c` | Unsigned image refused; commit at the 25th boot; rollback and lock after a watchdog reset; invalid retained memory |
-| `idps_firewall_test` | `qnx_a53/app_idps` | Service ID in network byte order; MAC mandatory for AI commands; length check; rate limit; diagnostic frame accepted by the safety core |
+| `idps_firewall_test` | `qnx_a53/app_idps` | Service ID in network byte order; MAC mandatory for AI commands; length check; rate limit, also with a full table and without a clock; diagnostic frame accepted by the safety core |
 
 </details>
 
@@ -159,6 +159,10 @@ The full list is in section 7 of the [hazard analysis](docs/HARA_ASS_SEooC_001.m
   integrator. Without sensor data the supervisor keeps the vehicle in the safe state.
 - The frame layout of the IPC ring is that of this repository. The A53 gateway in the
   companion repository has a slot layout of its own; an integration selects one of them.
+- The rate limit of the firewall covers 64 pairs of source and service. A pair that has been
+  silent for 2 s gives its entry to a new one. While all 64 are active, packets of a new pair are
+  dropped. An attacker who sends with 64 pairs can cause this, so the switch has to filter
+  sources that do not belong to the vehicle.
 - The MAC of an AI command protects its payload, not its freshness. Protection against replay
   on the network needs a freshness value, for example with AUTOSAR SecOC.
 - Coverage and MC/DC are measured on the host with tools that are not qualified. A check with
@@ -210,7 +214,7 @@ of its origin. To check a download:
 
 ```bash
 sha256sum --check SHA256SUMS
-gh attestation verify safety-supervisor-0.10.1.tar.gz --repo norxs-tech/safety-supervisor
+gh attestation verify safety-supervisor-0.11.2.tar.gz --repo norxs-tech/safety-supervisor
 ```
 
 ## Support and security

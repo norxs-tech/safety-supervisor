@@ -30,7 +30,7 @@
 cmake_minimum_required(VERSION 3.26 FATAL_ERROR)
 
 project(AutonomousSafetySupervisor
-    VERSION 0.10.1
+    VERSION 0.11.2
     DESCRIPTION "norxs SEooC Safety-Supervisor Gateway: AUTOSAR R25-11 ASIL D"
     LANGUAGES C
 )
@@ -225,10 +225,10 @@ if(NORXS_TARGET STREQUAL "TEST")
         src/m7_rtos/bsw/OtaRollback.c
         src/m7_rtos/os/Sbst.c
         src/m7_rtos/rte/Rte_SafetyArbitrator_Stubs.c
-        src/m7_rtos/swc/swc_safety_arbitrator/SwcSafetyArbitrator.c
         src/m7_rtos/swc/swc_vehicle_dynamics/SwcVehicleDynamics.c
         src/m7_rtos/swc/swc_safe_state_mgr/SwcSafeStateMgr.c
         src/qnx_a53/app_idps/app_idps.c
+        tests/test_access_arbitrator.c   # contains SwcSafetyArbitrator.c
         tests/test_main.c
     )
 

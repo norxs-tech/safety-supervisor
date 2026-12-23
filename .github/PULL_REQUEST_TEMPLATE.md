@@ -13,6 +13,6 @@ Closes #
 - [ ] New or changed behaviour has a test that fails without the change
 - [ ] All tests pass with AddressSanitizer and UndefinedBehaviorSanitizer, the Cortex-M7 image builds without a warning
 - [ ] `CHANGELOG.md` is updated
-- [ ] `NOTICE` and the bill of materials are updated (`python3 tools/generate_sbom.py 0.10.1`)
+- [ ] `NOTICE` and the bill of materials are updated (`python3 tools/generate_sbom.py 0.11.2`)
 
 Please report vulnerabilities in private, see `SECURITY.md`.

@@ -33,6 +33,8 @@
  *                Bucket refills at rate = IDPS_REFILL_RATE_PPS tokens/second.
  *                Max burst = IDPS_MAX_BURST_TOKENS.
  *                Packet arriving to empty bucket → DROP + log event.
+ *                A pair that has been silent until its bucket is full again gives its
+ *                entry to a new pair when the table is full.
  *
  * @project     Autonomous Safety-Supervisor Gateway (SEooC)
  * @standards   UN R155, AUTOSAR R25-11 (IAM), ISO 21434
@@ -44,6 +46,7 @@
  * Version      Date        Author          Modification
  * 0.9.0-RC1    2026-06-01  norxs-lab       V3.0 AUTOSAR R25-11 Refactoring
  * 0.10.0       2026-12-22  norxs-lab       Byte order, mandatory MAC, one message per datagram, E2E
+ * 0.11.2       2026-12-24  norxs-lab       Entries of silent pairs are used again; clock failure
  * =====================================================================================
  */
 
@@ -68,6 +71,10 @@
 #define IDPS_MAX_BURST_TOKENS       (20U)   /**< Maximum burst before rate limiting    */
 #define IDPS_REFILL_RATE_PPS        (10U)   /**< Token refill rate [packets/second]    */
 #define IDPS_REFILL_INTERVAL_NS     (100000000ULL) /**< Refill interval [100ms in ns]  */
+/** Time after which an empty bucket is full again. An entry that has been silent for this
+ *  long does not differ from a new one, so replacing it does not lift the limit of its pair. */
+#define IDPS_FULL_REFILL_NS \
+    (((uint64_t)IDPS_MAX_BURST_TOKENS * 1000000000ULL) / (uint64_t)IDPS_REFILL_RATE_PPS)
 #define IDPS_MAX_PAYLOAD_BYTES      (1500U) /**< Ethernet MTU                          */
 #define IDPS_SOMEIP_HEADER_BYTES    (16U)   /**< SOME/IP header size                   */
 #define IDPS_SOMEIP_LENGTH_POS      (8U)    /**< Bytes that the length field skips     */
@@ -121,26 +128,56 @@ typedef struct __attribute__((packed))
 static IDPS_TokenBucketEntry IDPS_Buckets[IDPS_MAX_TRACKED_SOURCES];
 static pthread_mutex_t       IDPS_BucketMutex;
 static volatile bool         IDPS_Running;
+static uint32_t              IDPS_ReplacedPassCount;   /**< Passed packets of replaced entries */
+static uint32_t              IDPS_ReplacedDropCount;   /**< Dropped packets of replaced entries */
 
 /*=====================================================================================
- * Internal: Get current monotonic timestamp in nanoseconds
+ * Internal: Get current monotonic timestamp in nanoseconds, 0 if the clock fails
  *====================================================================================*/
 static uint64_t IDPS_GetTimestampNs(void)
 {
-    struct timespec ts;
-    (void)clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
+    struct timespec ts     = { 0 };
+    uint64_t        now_ns = 0ULL;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0)
+    {
+        now_ns = ((uint64_t)ts.tv_sec * 1000000000ULL) + (uint64_t)ts.tv_nsec;
+    }
+
+    return now_ns;
+}
+
+/*=====================================================================================
+ * Internal: Time since the last refill. Without a usable clock no time passes: no bucket
+ *  is refilled and no entry is replaced, so the limit stays in force.
+ *====================================================================================*/
+static uint64_t IDPS_GetSilenceNs(
+    const IDPS_TokenBucketEntry * const bucket,
+    uint64_t                            now_ns)
+{
+    uint64_t silence_ns = 0ULL;
+
+    if (now_ns > bucket->last_refill_ns)
+    {
+        silence_ns = now_ns - bucket->last_refill_ns;
+    }
+
+    return silence_ns;
 }
 
 /*=====================================================================================
  * Internal: Find or allocate token bucket for (src_ip, service_id) pair
+ *  A new pair receives the first entry that is free or has been silent until its bucket was
+ *  full again. NULL if there is none.
  *====================================================================================*/
 static IDPS_TokenBucketEntry * IDPS_GetBucket(
     uint32_t src_ip,
     uint16_t service_id)
 {
     uint32_t i;
-    uint32_t first_free = IDPS_MAX_TRACKED_SOURCES; /* Sentinel */
+    uint32_t candidate = IDPS_MAX_TRACKED_SOURCES; /* Sentinel */
+    uint64_t silence_ns;
+    const uint64_t now_ns = IDPS_GetTimestampNs();
     IDPS_TokenBucketEntry * found = NULL;
 
     for (i = 0U; i < IDPS_MAX_TRACKED_SOURCES; i++)
@@ -152,22 +189,29 @@ static IDPS_TokenBucketEntry * IDPS_GetBucket(
             break;
         }
 
-        if ((IDPS_Buckets[i].src_ip == 0U) && (first_free == IDPS_MAX_TRACKED_SOURCES))
+        silence_ns = (IDPS_Buckets[i].src_ip == 0U)
+                   ? IDPS_FULL_REFILL_NS
+                   : IDPS_GetSilenceNs(&IDPS_Buckets[i], now_ns);
+        if ((silence_ns >= IDPS_FULL_REFILL_NS) && (candidate == IDPS_MAX_TRACKED_SOURCES))
         {
-            first_free = i;
+            candidate = i;
         }
     }
 
-    if ((found == NULL) && (first_free < IDPS_MAX_TRACKED_SOURCES))
+    if ((found == NULL) && (candidate < IDPS_MAX_TRACKED_SOURCES))
     {
-        /* Allocate new bucket */
-        IDPS_Buckets[first_free].src_ip          = src_ip;
-        IDPS_Buckets[first_free].service_id      = service_id;
-        IDPS_Buckets[first_free].tokens          = IDPS_MAX_BURST_TOKENS;
-        IDPS_Buckets[first_free].last_refill_ns  = IDPS_GetTimestampNs();
-        IDPS_Buckets[first_free].drop_count      = 0U;
-        IDPS_Buckets[first_free].pass_count      = 0U;
-        found = &IDPS_Buckets[first_free];
+        found = &IDPS_Buckets[candidate];
+
+        /* The statistics keep the packets of a replaced entry. Both counts of a free one are 0 */
+        IDPS_ReplacedPassCount += found->pass_count;
+        IDPS_ReplacedDropCount += found->drop_count;
+
+        found->src_ip         = src_ip;
+        found->service_id     = service_id;
+        found->tokens         = IDPS_MAX_BURST_TOKENS;
+        found->last_refill_ns = now_ns;
+        found->drop_count     = 0U;
+        found->pass_count     = 0U;
     }
 
     return found;
@@ -183,7 +227,7 @@ static void IDPS_RefillTokens(IDPS_TokenBucketEntry * const bucket)
     uint32_t new_tokens;
 
     now_ns     = IDPS_GetTimestampNs();
-    elapsed_ns = now_ns - bucket->last_refill_ns;
+    elapsed_ns = IDPS_GetSilenceNs(bucket, now_ns);
 
     if (elapsed_ns >= IDPS_REFILL_INTERVAL_NS)
     {
@@ -365,6 +409,8 @@ int IDPS_Init(void)
     {
         memset(&IDPS_Buckets[i], 0, sizeof(IDPS_TokenBucketEntry));
     }
+    IDPS_ReplacedPassCount = 0U;
+    IDPS_ReplacedDropCount = 0U;
 
     result = pthread_mutex_init(&IDPS_BucketMutex, NULL);
 
@@ -388,10 +434,9 @@ void IDPS_GetStats(uint32_t * const total_pass, uint32_t * const total_drop)
         return;
     }
 
-    *total_pass = 0U;
-    *total_drop = 0U;
-
     pthread_mutex_lock(&IDPS_BucketMutex);
+    *total_pass = IDPS_ReplacedPassCount;
+    *total_drop = IDPS_ReplacedDropCount;
     for (i = 0U; i < IDPS_MAX_TRACKED_SOURCES; i++)
     {
         if (IDPS_Buckets[i].src_ip != 0U)

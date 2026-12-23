@@ -51,6 +51,7 @@
  * 0.9.0-RC1    2026-06-01  norxs-lab       V3.0 AUTOSAR R25-11 Refactoring
  * 0.10.0       2026-12-22  norxs-lab       Reject non-finite inputs; clamp steering during debounce;
  *                                          envelope limited by friction only, no fixed angle
+ * 0.11.2       2026-12-24  norxs-lab       Inverse copy of the safe-state flag private to the file
  * =====================================================================================
  */
 
@@ -114,7 +115,7 @@ static volatile const float32 SA_Cal_SafeStateDecel_mps2  = 3.5f;
 #include "MemMap.h"
 
 /* Safe state active flag stored as (x, ~x) pair for ASIL D bit upset detection */
-static ASIL_D_REDUNDANT_VAR(uint32, SA_SafeStateActive);
+ASIL_D_REDUNDANT_VAR(uint32, SA_SafeStateActive);
 
 /* Override counter: rolling count of AI commands overridden */
 static uint32 SA_OverrideCount;
