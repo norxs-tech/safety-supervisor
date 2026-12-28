@@ -1,0 +1,94 @@
+// =====================================================================================
+// Deviations from the checks of cppcheck and from the rules of MISRA C that it knows. The
+// numbers of the rules are those of MISRA C:2012, which MISRA C:2023 has kept.
+//
+// tools/run_cppcheck.sh ends with an error for every other finding. A deviation names the
+// files that it is for, so the same construct in a new file is a finding.
+// =====================================================================================
+
+// DEV-001: variableScope, style
+// The variables of a function are declared at its start, where a reviewer finds all of them.
+variableScope
+
+// DEV-002: missingIncludeSystem, information
+// cppcheck has its own description of the C library and of POSIX.
+missingIncludeSystem
+
+// DEV-003: rule 2.3, advisory: type that is not used
+// Platform_Types.h has all integer types of AUTOSAR, also those that no module uses.
+misra-c2012-2.3:include/types/Platform_Types.h
+
+// DEV-004: rule 2.5, advisory: macro that is not used
+// cppcheck does not count #ifdef as a use, so it reports the marks for MemMap.h. The compiler
+// counts it, and checks every .c file with -Wunused-macros. The headers offer values and access
+// macros to the integrator.
+misra-c2012-2.5:src/m7_rtos/bsw/csm/Csm.c
+misra-c2012-2.5:src/m7_rtos/bsw/dem/Dem.c
+misra-c2012-2.5:src/m7_rtos/bsw/e2e/E2E.c
+misra-c2012-2.5:src/m7_rtos/bsw/wdgm/WdgM.c
+misra-c2012-2.5:src/m7_rtos/cdd/ipc_ringbuffer/IPC_RingBuffer.c
+misra-c2012-2.5:src/m7_rtos/swc/swc_safe_state_mgr/SwcSafeStateMgr.c
+misra-c2012-2.5:src/m7_rtos/swc/swc_safety_arbitrator/SwcSafetyArbitrator.c
+misra-c2012-2.5:src/m7_rtos/swc/swc_vehicle_dynamics/SwcVehicleDynamics.c
+misra-c2012-2.5:src/m7_rtos/bsw/csm/Csm.h
+misra-c2012-2.5:src/m7_rtos/bsw/memmap/MemMap.h
+misra-c2012-2.5:src/m7_rtos/cdd/ipc_ringbuffer/IPC_RingBuffer.h
+misra-c2012-2.5:src/m7_rtos/rte/Rte_VehicleIo.h
+
+// DEV-005: rule 8.9, advisory: object outside of the only function that uses it
+// The linker script places the calibration parameters by their names, and the file shows them
+// together with their units. Tables and variables stand between the marks of their memory
+// section, which are not permitted inside a function.
+misra-c2012-8.9:src/m7_rtos/bsw/dem/Dem.c
+misra-c2012-8.9:src/m7_rtos/bsw/e2e/E2E.c
+misra-c2012-8.9:src/m7_rtos/bsw/wdgm/WdgM.c
+misra-c2012-8.9:src/m7_rtos/os/Mpu_S32G_M7.c
+misra-c2012-8.9:src/m7_rtos/swc/swc_safe_state_mgr/SwcSafeStateMgr.c
+misra-c2012-8.9:src/m7_rtos/swc/swc_safety_arbitrator/SwcSafetyArbitrator.c
+misra-c2012-8.9:src/m7_rtos/swc/swc_vehicle_dynamics/SwcVehicleDynamics.c
+misra-c2012-8.9:src/qnx_a53/app_idps/app_idps.c
+
+// DEV-006: rule 8.11, advisory: array without a size
+// A symbol of the linker script has an address and no size.
+misra-c2012-8.11:src/m7_rtos/os/Linker_S32G_M7.h
+
+// DEV-007: rule 11.4, advisory: conversion between a pointer and an integer
+// Registers have fixed addresses. The MPU, the cache and the HSE take addresses as numbers.
+misra-c2012-11.4:src/m7_rtos/bsw/OtaRollback_Port.c
+misra-c2012-11.4:src/m7_rtos/bsw/csm/Csm.c
+misra-c2012-11.4:src/m7_rtos/bsw/wdgm/WdgM.c
+misra-c2012-11.4:src/m7_rtos/os/Mpu_S32G_M7.c
+misra-c2012-11.4:src/m7_rtos/os/Sbst.c
+misra-c2012-11.4:src/m7_rtos/os/startup_s32g_m7.c
+
+// DEV-008: rule 19.2, advisory: union
+// The first entry of the vector table is the address of data, the others are addresses of
+// functions. Without the union a cast between both would be needed, against rule 11.1.
+misra-c2012-19.2:src/m7_rtos/os/startup_s32g_m7.c
+
+// DEV-009: rules 20.1 and 20.5, advisory: #include after code, #undef
+// Memory mapping of AUTOSAR: a module includes MemMap.h at the start and at the end of each
+// section, and the file removes the mark.
+misra-c2012-20.1:src/m7_rtos/bsw/csm/Csm.c
+misra-c2012-20.1:src/m7_rtos/bsw/dem/Dem.c
+misra-c2012-20.1:src/m7_rtos/bsw/e2e/E2E.c
+misra-c2012-20.1:src/m7_rtos/bsw/wdgm/WdgM.c
+misra-c2012-20.1:src/m7_rtos/cdd/ipc_ringbuffer/IPC_RingBuffer.c
+misra-c2012-20.1:src/m7_rtos/swc/swc_safe_state_mgr/SwcSafeStateMgr.c
+misra-c2012-20.1:src/m7_rtos/swc/swc_safety_arbitrator/SwcSafetyArbitrator.c
+misra-c2012-20.1:src/m7_rtos/swc/swc_vehicle_dynamics/SwcVehicleDynamics.c
+misra-c2012-20.5:src/m7_rtos/bsw/memmap/MemMap.h
+
+// DEV-010: rule 20.10, advisory: operator ##
+// TASK() and DeclareTask() form the name of a function from the name of the task. The two
+// macros are a part of the interface of AUTOSAR OS.
+misra-c2012-20.10:src/m7_rtos/os/Os.h
+
+// DEV-011: rule 21.10, required: functions of time.h
+// The firewall reads the monotonic clock of POSIX, which is declared there. It uses no time or
+// date function of the C library.
+misra-c2012-21.10:src/qnx_a53/app_idps/app_idps.c
+
+// DEV-012: rule 8.7, advisory: function with external linkage that one file uses
+// The C standard gives main() its name and its linkage. The deviation stands at the function, in
+// src/m7_rtos/os/startup_s32g_m7.c.
